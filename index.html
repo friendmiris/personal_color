@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PALETTE — Find Your Color, Create Your Vibe | BRANDION</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500;1,9..144,600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" />
+<style>
+  :root{
+    --canvas:#EFEDE5;
+    --canvas-deep:#E7E3D7;
+    --ink:#242019;
+    --ink-soft:#5b564c;
+    --paper:#FAF8F2;
+
+    --spring:#FF8B5E;   /* 봄 웜 코랄 */
+    --summer:#DD8FAE;   /* 여름 쿨 로즈 */
+    --autumn:#B4842A;   /* 가을 웜 머스타드 */
+    --winter:#413764;   /* 겨울 쿨 플럼 */
+
+    --line: rgba(36,32,25,0.14);
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--canvas);
+    color:var(--ink);
+    font-family:'Pretendard Variable','Pretendard',-apple-system,sans-serif;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  .kr{ word-break:keep-all; }
+
+  .eyebrow{
+    font-family:'Pretendard Variable','Pretendard',sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.12em;
+    font-size:12px;
+    font-weight:700;
+  }
+
+  .display{
+    font-family:'Fraunces',serif;
+    font-optical-sizing:auto;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+  img{max-width:100%; display:block;}
+
+  ::selection{ background:var(--winter); color:var(--paper); }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px clamp(20px,5vw,56px);
+    background:rgba(239,237,229,0.82);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .brandmark{
+    font-family:'Pretendard Variable','Pretendard',sans-serif;
+    font-weight:700;
+    font-size:14px;
+    letter-spacing:0.06em;
+    display:flex; align-items:center; gap:8px;
+  }
+  .brandmark .dot{
+    width:9px; height:9px; border-radius:50%;
+    background:conic-gradient(var(--spring),var(--summer),var(--autumn),var(--winter),var(--spring));
+  }
+  .nav-cta{
+    font-family:'Pretendard Variable','Pretendard',sans-serif;
+    font-size:13px; font-weight:700;
+    letter-spacing:0.03em;
+    padding:9px 18px;
+    border-radius:999px;
+    background:var(--ink);
+    color:var(--paper);
+    transition:transform .25s ease, background .25s ease;
+  }
+  .nav-cta:hover{ background:var(--winter); transform:translateY(-1px); }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:120px clamp(20px,6vw,72px) 60px;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:"";
+    position:absolute; inset:0;
+    background:
+      radial-gradient(600px 300px at 90% -10%, rgba(255,139,94,0.14), transparent 60%),
+      radial-gradient(500px 260px at -5% 110%, rgba(65,55,100,0.14), transparent 60%);
+    pointer-events:none;
+  }
+  .hero-inner{ position:relative; max-width:900px; }
+  .hero-eyebrow{
+    color:var(--ink-soft);
+    margin-bottom:22px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .hero-eyebrow::before{
+    content:""; width:26px; height:1px; background:var(--ink-soft);
+  }
+  .hero h1{
+    font-size:clamp(64px,14vw,148px);
+    font-weight:600;
+    line-height:0.92;
+    letter-spacing:-0.02em;
+    margin-bottom:28px;
+  }
+  .hero .tagline{
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-weight:400;
+    font-size:clamp(20px,3vw,30px);
+    color:var(--winter);
+    margin-bottom:32px;
+  }
+  .hero p.lead{
+    max-width:520px;
+    font-size:16.5px;
+    color:var(--ink-soft);
+    margin-bottom:40px;
+  }
+  .hero-actions{ display:flex; flex-wrap:wrap; align-items:center; gap:18px; margin-bottom:64px; }
+  .btn-primary{
+    font-family:'Pretendard Variable','Pretendard',sans-serif;
+    font-weight:700; font-size:14.5px; letter-spacing:0.01em;
+    background:var(--ink); color:var(--paper);
+    padding:16px 30px; border-radius:999px;
+    display:inline-flex; align-items:center; gap:10px;
+    transition:transform .25s ease, background .25s ease, box-shadow .25s ease;
+    box-shadow:0 0 0 0 rgba(65,55,100,0);
+  }
+  .btn-primary:hover{
+    background:var(--winter);
+    transform:translateY(-2px);
+    box-shadow:0 10px 24px -8px rgba(65,55,100,0.5);
+  }
+  .btn-primary svg{ width:15px; height:15px; }
+  .hero-meta{
+    display:flex; flex-wrap:wrap; gap:10px;
+    font-family:'Pretendard Variable','Pretendard',sans-serif;
+    font-size:13px; font-weight:600;
+  }
+  .hero-meta span{
+    border:1px solid var(--line);
+    padding:7px 14px; border-radius:999px;
+    background:var(--paper);
+  }
+
+  /* swatch fan */
+  .swatch-fan{
+    display:flex; gap:12px; flex-wrap:wrap;
+  }
+  .chip{
+    position:relative;
+    width:88px; height:118px;
+    border-radius:6px 6px 3px 3px;
+    padding:10px 10px 12px;
+    display:flex; flex-direction:column; justify-content:flex-end;
+    font-family:'Pretendard Variable','Pretendard',sans-serif;
+    font-size:11px; font-weight:700; color:rgba(255,255,255,0.94);
+    box-shadow:0 10px 22px -12px rgba(36,32,25,0.4);
+    transform:rotate(var(--r,0deg)) translateY(0);
+    transition:transform .35s cubic-bezier(.2,.8,.2,1);
+    cursor:default;
+  }
+  .chip:hover{ transform:rotate(0deg) translateY(-10px); }
+  .chip::before{
+    content:""; position:absolute; top:8px; left:8px;
+    width:8px; height:8px; border-radius:50%;
+    background:rgba(255,255,255,0.55);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,0.15);
+  }
+  .chip .kr-name{ font-family:'Pretendard Variable'; font-size:12px; font-weight:600; margin-bottom:2px; }
+  .chip.c1{ background:var(--spring); --r:-6deg; }
+  .chip.c2{ background:var(--summer); --r:-2deg; }
+  .chip.c3{ background:var(--autumn); --r:3deg; color:#2a2115; }
+  .chip.c3 .kr-name{ color:#2a2115; }
+  .chip.c4{ background:var(--winter); --r:7deg; }
+
+  /* ---------- SECTION SHARED ---------- */
+  section{ padding:110px clamp(20px,6vw,72px); }
+  .section-head{ max-width:640px; margin-bottom:56px; }
+  .section-head .eyebrow{ color:var(--winter); margin-bottom:16px; }
+  .section-head h2{
+    font-size:clamp(30px,4.6vw,46px);
+    font-weight:500;
+    letter-spacing:-0.01em;
+  }
+
+  /* ---------- BRAND STATEMENT ---------- */
+  .statement{
+    background:var(--ink);
+    color:var(--paper);
+    position:relative;
+  }
+  .statement .section-head .eyebrow{ color:var(--spring); }
+  .statement .quote{
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-weight:400;
+    font-size:clamp(26px,4.2vw,44px);
+    line-height:1.35;
+    max-width:820px;
+    margin-bottom:36px;
+  }
+  .statement .quote em{
+    font-style:italic;
+    background:linear-gradient(90deg,var(--spring),var(--summer),var(--autumn),var(--winter));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .statement p.sub{ max-width:520px; color:rgba(250,248,242,0.68); font-size:15.5px; }
+
+  /* ---------- PROCESS ---------- */
+  .process-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:2px;
+    background:var(--line); border:1px solid var(--line); border-radius:18px; overflow:hidden;
+  }
+  .process-card{
+    background:var(--paper); padding:44px 32px;
+    display:flex; flex-direction:column; gap:20px;
+  }
+  .process-card .swatch{
+    width:44px; height:44px; border-radius:10px;
+  }
+  .process-card:nth-child(1) .swatch{ background:var(--spring); }
+  .process-card:nth-child(2) .swatch{ background:var(--summer); }
+  .process-card:nth-child(3) .swatch{ background:var(--winter); }
+  .process-card .label{
+    font-family:'Pretendard Variable','Pretendard',sans-serif; font-weight:800; font-size:21px;
+    display:flex; align-items:baseline; gap:8px;
+  }
+  .process-card .label .kr{ font-family:'Pretendard Variable'; font-size:15px; font-weight:600; color:var(--ink-soft); }
+  .process-card p{ font-size:14.5px; color:var(--ink-soft); }
+
+  /* ---------- EXPERIENCE ---------- */
+  .exp-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:24px;
+  }
+  .exp-card{
+    position:relative;
+    background:var(--paper);
+    border-radius:4px 4px 16px 16px;
+    padding:30px 26px 32px;
+    box-shadow:0 18px 40px -24px rgba(36,32,25,0.35);
+    transition:transform .3s ease, box-shadow .3s ease;
+  }
+  .exp-card:hover{ transform:translateY(-6px); box-shadow:0 26px 50px -22px rgba(36,32,25,0.4); }
+  .exp-card::before{
+    content:""; position:absolute; top:-1px; left:0; right:0; height:8px;
+    border-radius:4px 4px 0 0;
+  }
+  .exp-card:nth-child(1)::before{ background:var(--spring); }
+  .exp-card:nth-child(2)::before{ background:var(--summer); }
+  .exp-card:nth-child(3)::before{ background:var(--autumn); }
+  .exp-card .punch{
+    position:absolute; top:16px; right:18px;
+    width:14px; height:14px; border-radius:50%;
+    background:var(--canvas);
+    box-shadow:inset 0 0 0 1px var(--line);
+  }
+  .exp-card .icon{ font-size:30px; margin-bottom:18px; display:block; }
+  .exp-card .eyebrow{ color:var(--ink-soft); margin-bottom:8px; }
+  .exp-card h3{
+    font-family:'Pretendard Variable','Pretendard',sans-serif; font-weight:800; font-size:20px; margin-bottom:12px;
+  }
+  .exp-card p{ font-size:14.5px; color:var(--ink-soft); }
+
+  /* ---------- EVENT INFO (ticket) ---------- */
+  .ticket-wrap{ display:flex; justify-content:center; }
+  .ticket{
+    display:grid; grid-template-columns:1fr 220px;
+    max-width:920px; width:100%;
+    background:var(--paper);
+    border-radius:20px;
+    box-shadow:0 30px 60px -30px rgba(36,32,25,0.45);
+    overflow:hidden;
+  }
+  .ticket-main{ padding:48px clamp(28px,4vw,56px); }
+  .ticket-main .eyebrow{ color:var(--winter); margin-bottom:16px; }
+  .ticket-main h3{
+    font-family:'Pretendard Variable','Pretendard',sans-serif; font-weight:800; font-size:clamp(22px,3vw,28px); margin-bottom:32px;
+  }
+  .info-grid{ display:grid; grid-template-columns:1fr 1fr; gap:28px 24px; }
+  .info-item .k{
+    font-family:'Pretendard Variable','Pretendard',sans-serif; font-size:11.5px; font-weight:700;
+    letter-spacing:0.12em; color:var(--ink-soft); margin-bottom:6px; text-transform:uppercase;
+  }
+  .info-item .v{ font-size:16.5px; font-weight:600; }
+  .info-item .v small{ display:block; font-size:13px; font-weight:400; color:var(--ink-soft); margin-top:2px; }
+  .ticket-stub{
+    position:relative;
+    background:var(--winter);
+    color:var(--paper);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:18px; padding:32px 20px;
+  }
+  .ticket-stub::before{
+    content:"";
+    position:absolute; left:0; top:0; bottom:0; width:0;
+    border-left:2px dashed rgba(250,248,242,0.35);
+  }
+  .ticket-stub .free{
+    font-family:'Pretendard Variable','Pretendard',sans-serif; font-weight:800; font-size:26px;
+  }
+  .ticket-stub .free-sub{ font-family:'Pretendard Variable','Pretendard',sans-serif; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; opacity:0.75; font-weight:600; }
+  .ticket-stub .dm-btn{
+    font-family:'Pretendard Variable','Pretendard',sans-serif; font-weight:700; font-size:13px;
+    background:var(--paper); color:var(--ink);
+    padding:12px 20px; border-radius:999px;
+    transition:transform .25s ease;
+  }
+  .ticket-stub .dm-btn:hover{ transform:translateY(-2px); }
+
+  @media (max-width:860px){
+    .process-grid{ grid-template-columns:1fr; }
+    .exp-grid{ grid-template-columns:1fr; }
+    .ticket{ grid-template-columns:1fr; }
+    .ticket-stub::before{ display:none; }
+    .info-grid{ grid-template-columns:1fr 1fr; }
+  }
+
+  /* ---------- AURA COLOR ---------- */
+  .aura{ background:var(--canvas-deep); }
+  .aura-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:22px;
+    counter-reset:aura;
+  }
+  .aura-card{
+    position:relative;
+    background:var(--paper);
+    border-radius:16px;
+    padding:34px 26px 30px;
+    border:1px solid var(--line);
+  }
+  .aura-card .num{
+    font-family:'Pretendard Variable','Pretendard',sans-serif; font-weight:700;
+    font-size:14px; color:var(--ink-soft); margin-bottom:18px;
+    display:flex; align-items:center; gap:10px; letter-spacing:0.04em;
+  }
+  .aura-card .num .bead{
+    width:26px; height:26px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Pretendard Variable','Pretendard',sans-serif; font-size:11px; font-weight:700;
+    color:var(--paper);
+  }
+  .aura-card:nth-child(1) .bead{ background:var(--autumn); }
+  .aura-card:nth-child(2) .bead{ background:var(--summer); }
+  .aura-card:nth-child(3) .bead{ background:var(--winter); }
+  .aura-card h3{
+    font-family:'Pretendard Variable','Pretendard',sans-serif; font-weight:800; font-size:19px; margin-bottom:6px;
+  }
+  .aura-card .kr-title{ font-size:14px; font-weight:600; color:var(--ink-soft); margin-bottom:14px; }
+  .aura-card p{ font-size:14px; color:var(--ink-soft); }
+  .aura-card:not(:last-child)::after{
+    content:"";
+    position:absolute; top:44px; right:-11px;
+    width:0; height:0;
+    border-top:6px solid transparent; border-bottom:6px solid transparent;
+    border-left:8px solid var(--line);
+    z-index:2;
+  }
+  .aura-note{
+    max-width:640px; margin-top:36px;
+    font-size:14.5px; color:var(--ink-soft);
+  }
+
+  /* ---------- GIVEAWAY ---------- */
+  .giveaway{
+    max-width:920px; margin:56px auto 0;
+    background:var(--ink);
+    color:var(--paper);
+    border-radius:20px;
+    padding:40px clamp(24px,4vw,48px);
+    display:flex; flex-wrap:wrap; gap:32px; align-items:center; justify-content:space-between;
+  }
+  .giveaway .gv-text{ max-width:480px; }
+  .giveaway .eyebrow{ color:var(--spring); margin-bottom:10px; }
+  .giveaway h4{
+    font-family:'Pretendard Variable','Pretendard',sans-serif; font-weight:800; font-size:22px; margin-bottom:12px;
+  }
+  .giveaway p{ font-size:14px; color:rgba(250,248,242,0.7); }
+  .giveaway .gv-options{ display:flex; flex-direction:column; gap:10px; min-width:220px; }
+  .giveaway .gv-opt{
+    display:flex; align-items:center; gap:10px;
+    background:rgba(250,248,242,0.08);
+    border:1px solid rgba(250,248,242,0.18);
+    border-radius:12px; padding:12px 16px;
+    font-size:13.5px; font-weight:500;
+  }
+  .giveaway .gv-opt .bead{
+    width:22px; height:22px; border-radius:50%; flex:none;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Pretendard Variable','Pretendard',sans-serif; font-size:10.5px; font-weight:700;
+    background:var(--spring); color:var(--ink);
+  }
+  .giveaway .gv-opt:nth-child(2) .bead{ background:var(--summer); }
+
+  @media (max-width:860px){
+    .aura-grid{ grid-template-columns:1fr; }
+    .aura-card:not(:last-child)::after{ display:none; }
+  }
+
+  /* ---------- APPLY FORM ---------- */
+  .apply{ background:var(--canvas-deep); }
+  .form-card{
+    max-width:640px; margin:0 auto;
+    background:var(--paper);
+    border-radius:20px;
+    padding:clamp(28px,4vw,48px);
+    box-shadow:0 24px 50px -28px rgba(36,32,25,0.4);
+  }
+  .form-group{ margin-bottom:22px; }
+  .form-row{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .form-group label{
+    display:block; font-size:13.5px; font-weight:700; margin-bottom:8px;
+  }
+  .form-group label .req{ color:var(--spring); margin-left:2px; }
+  .form-group input[type="text"],
+  .form-group input[type="tel"],
+  .form-group input[type="number"],
+  .form-group select{
+    width:100%;
+    font-family:'Pretendard Variable','Pretendard',sans-serif;
+    font-size:15px;
+    padding:13px 14px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--canvas);
+    color:var(--ink);
+    outline:none;
+    transition:border-color .2s ease, background .2s ease;
+  }
+  .form-group input::placeholder{ color:#a39d8d; }
+  .form-group input:focus,
+  .form-group select:focus{
+    border-color:var(--winter);
+    background:var(--paper);
+  }
+  .check-row{
+    display:flex; align-items:flex-start; gap:10px;
+    font-size:13.5px; color:var(--ink-soft);
+    padding:14px; border-radius:10px;
+    background:var(--canvas);
+    margin-bottom:12px;
+  }
+  .check-row input{ margin-top:3px; accent-color:var(--winter); width:16px; height:16px; flex:none; }
+  .check-row.required{ color:var(--ink); font-weight:600; }
+  .submit-btn{
+    width:100%;
+    font-family:'Pretendard Variable','Pretendard',sans-serif;
+    font-weight:800; font-size:15.5px;
+    background:var(--ink); color:var(--paper);
+    padding:17px; border:none; border-radius:999px;
+    cursor:pointer;
+    transition:background .25s ease, transform .25s ease;
+    margin-top:8px;
+  }
+  .submit-btn:hover{ background:var(--winter); transform:translateY(-2px); }
+  .form-note{
+    text-align:center; font-size:12.5px; color:var(--ink-soft);
+    margin-top:16px;
+  }
+  @media (max-width:560px){
+    .form-row{ grid-template-columns:1fr; }
+  }
+
+  /* ---------- FOOTER / CTA ---------- */
+  .cta-final{
+    text-align:center;
+    padding:120px clamp(20px,6vw,72px) 100px;
+  }
+  .cta-final h2{
+    font-family:'Pretendard Variable','Pretendard',sans-serif; font-weight:800;
+    font-size:clamp(28px,5vw,48px);
+    max-width:700px; margin:0 auto 36px; letter-spacing:-0.01em;
+  }
+  .cta-final .btn-primary{ margin:0 auto; }
+
+  footer{
+    padding:36px clamp(20px,6vw,72px);
+    border-top:1px solid var(--line);
+    display:flex; flex-wrap:wrap; justify-content:space-between; gap:14px;
+    font-size:12.5px; color:var(--ink-soft);
+    font-family:'Pretendard Variable','Pretendard',sans-serif; font-weight:600;
+  }
+
+  /* reveal animation */
+  .reveal{ opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.show{ opacity:1; transform:translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; scroll-behavior:auto !important; }
+    .reveal{ opacity:1; transform:none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brandmark"><span class="dot"></span> BRANDION</div>
+  <a href="#apply" class="nav-cta">신청하기</a>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow eyebrow">BRANDION PRESENTS — 찾아가는 청년 자기발견 프로젝트</div>
+    <h1 class="display">PALETTE</h1>
+    <p class="tagline">Find Your Color, Create Your Vibe.</p>
+    <p class="lead kr">브랜디온과 함께할, 영광에 거주하는 청년들을 찾습니다. 2026년 여름, 오직 브랜디온에서만 무료로 즐길 수 있는 기회 — 나를 가장 나답게 만드는 퍼스널컬러를 찾고, 취향을 담은 DIY 아이템으로 오늘을 완성하세요.</p>
+    <div class="hero-actions">
+      <a href="#apply" class="btn-primary">지금 신청하기
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <div class="hero-meta">
+        <span>2026.08.08 SAT</span>
+        <span>PM 1:00–5:00</span>
+        <span>Studio DARAK · 영광</span>
+      </div>
+    </div>
+    <div class="swatch-fan">
+      <div class="chip c1"><div class="kr-name">봄 웜</div>SPRING</div>
+      <div class="chip c2"><div class="kr-name">여름 쿨</div>SUMMER</div>
+      <div class="chip c3"><div class="kr-name">가을 웜</div>AUTUMN</div>
+      <div class="chip c4"><div class="kr-name">겨울 쿨</div>WINTER</div>
+    </div>
+  </div>
+</section>
+
+<section class="statement">
+  <div class="section-head reveal">
+    <div class="eyebrow">BRAND + IDENTITY + ON</div>
+    <h2 class="kr">청년 각자가 가진 고유한 색과 가능성을 발견하는 브랜드</h2>
+  </div>
+  <p class="quote kr reveal">당신에게 <em>새로운 색</em>을 입히는 것이 아니라,<br>이미 당신 안에 있는 색을 발견합니다.</p>
+  <p class="sub kr reveal">지역에 거주한다는 이유로 청년들이 경험할 수 있는 문화와 자기계발의 기회까지 달라져서는 안 됩니다. 그래서 브랜디온이 광주가 아닌, 영광으로 직접 찾아갑니다.</p>
+</section>
+
+<section>
+  <div class="section-head reveal">
+    <div class="eyebrow">HOW IT WORKS</div>
+    <h2 class="kr">Color · Create · Collect</h2>
+  </div>
+  <div class="process-grid reveal">
+    <div class="process-card">
+      <div class="swatch"></div>
+      <div class="label">Color <span class="kr">— 나를 발견하는 시간</span></div>
+      <p class="kr">퍼스널컬러 진단을 통해 나의 이미지와 장점을 객관적으로 살펴봅니다.</p>
+    </div>
+    <div class="process-card">
+      <div class="swatch"></div>
+      <div class="label">Create <span class="kr">— 나를 표현하는 시간</span></div>
+      <p class="kr">키캡과 펜을 직접 커스텀하며 나의 취향을 구체적인 결과물로 표현합니다.</p>
+    </div>
+    <div class="process-card">
+      <div class="swatch"></div>
+      <div class="label">Collect <span class="kr">— 나를 기록하는 시간</span></div>
+      <p class="kr">오늘 발견한 컬러와 취향, 나에 대한 생각을 기록하고 앞으로의 삶에 활용합니다.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="section-head reveal">
+    <div class="eyebrow">EXPERIENCE</div>
+    <h2 class="kr">오늘 하루, 세 가지 시그니처를 완성하세요</h2>
+  </div>
+  <div class="exp-grid reveal">
+    <div class="exp-card">
+      <div class="punch"></div>
+      <span class="icon">🎨</span>
+      <div class="eyebrow">COLOR LAB</div>
+      <h3 class="kr">퍼스널컬러 진단</h3>
+      <p class="kr">퍼스널컬러 진단으로 나만의 시그니처 컬러를 찾습니다.</p>
+    </div>
+    <div class="exp-card">
+      <div class="punch"></div>
+      <span class="icon">⌨️</span>
+      <div class="eyebrow">KEYCAP STUDIO</div>
+      <h3 class="kr">키캡 커스텀</h3>
+      <p class="kr">내 취향을 눌러담은 키캡을 직접 커스텀합니다.</p>
+    </div>
+    <div class="exp-card">
+      <div class="punch"></div>
+      <span class="icon">🖊️</span>
+      <div class="eyebrow">PEN LAB</div>
+      <h3 class="kr">시그니처 펜 커스텀</h3>
+      <p class="kr">매일 쓰고 싶은 나만의 시그니처 펜을 커스텀합니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="event">
+  <div class="section-head reveal">
+    <div class="eyebrow">EVENT INFO</div>
+    <h2 class="kr">참여 안내</h2>
+  </div>
+  <div class="ticket-wrap reveal">
+    <div class="ticket">
+      <div class="ticket-main">
+        <div class="eyebrow">영광 청년을 위한 무료 자기발견 프로젝트</div>
+        <h3 class="kr">PALETTE at Studio DARAK</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="k">Date</div>
+            <div class="v">2026. 08. 08 <small class="kr">토요일</small></div>
+          </div>
+          <div class="info-item">
+            <div class="k">Time</div>
+            <div class="v">PM 1:00 – 5:00</div>
+          </div>
+          <div class="info-item">
+            <div class="k">Place</div>
+            <div class="v">Studio DARAK <small class="kr">스튜디오 다락 · 영광</small></div>
+          </div>
+          <div class="info-item">
+            <div class="k">Who</div>
+            <div class="v kr">영광 거주 20–30대 청년</div>
+          </div>
+        </div>
+      </div>
+      <div class="ticket-stub">
+        <div>
+          <div class="free display">Free</div>
+          <div class="free-sub">Admission</div>
+        </div>
+        <a href="#apply" class="dm-btn">📝 신청하기</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="aura">
+  <div class="section-head reveal">
+    <div class="eyebrow">AFTER PALETTE — 후속 프로그램</div>
+    <h2 class="kr">겉으로 보이는 색 너머,<br>내면의 색까지 — AURA COLOR</h2>
+  </div>
+  <div class="aura-grid reveal">
+    <div class="aura-card">
+      <div class="num"><span class="bead">01</span>BORN COLOR</div>
+      <h3 class="kr-title" style="font-family:'Pretendard Variable','Pretendard',sans-serif; font-weight:800; font-size:18px;">타고난 나의 색</h3>
+      <p class="kr">타고난 성향과 기질을 살펴보고, 내가 가진 기본적인 강점과 특징을 알아봅니다.</p>
+    </div>
+    <div class="aura-card">
+      <div class="num"><span class="bead">02</span>STORY COLOR</div>
+      <h3 class="kr-title" style="font-family:'Pretendard Variable','Pretendard',sans-serif; font-weight:800; font-size:18px;">경험으로 만들어진 색</h3>
+      <p class="kr">인간관계와 사회생활, 다양한 경험 속에서 현재의 나를 만든 감정과 행동 패턴을 살펴봅니다.</p>
+    </div>
+    <div class="aura-card">
+      <div class="num"><span class="bead">03</span>DIRECTION COLOR</div>
+      <h3 class="kr-title" style="font-family:'Pretendard Variable','Pretendard',sans-serif; font-weight:800; font-size:18px;">앞으로 만들어갈 색</h3>
+      <p class="kr">내가 중요하게 생각하는 가치와 목표를 정리하고, 나에게 어울리는 진로와 인간관계, 삶의 방향을 찾아봅니다.</p>
+    </div>
+  </div>
+  <p class="aura-note kr reveal">대화를 통해 나의 생각과 경험을 정리하고, 강점과 가능성을 발견하여 나에게 맞는 방향을 스스로 찾아갈 수 있도록 돕는 1:1 · 소그룹 상담 프로그램입니다. 희망자에 한해 사전 신청으로 진행돼요.</p>
+
+  <div class="giveaway reveal">
+    <div class="gv-text">
+      <div class="eyebrow">🎁 참여 혜택</div>
+      <h4 class="kr">응모만 해도, 경품 추첨 참여</h4>
+      <p class="kr">아래 둘 중 하나만 완료해도 경품 추첨에 응모돼요. 나의 내면과 앞으로의 방향까지 더 알아보고 싶다면 아우라 컬러 진단 신청을 추천드려요.</p>
+    </div>
+    <div class="gv-options">
+      <div class="gv-opt"><span class="bead">1</span>아우라 컬러 진단 신청하기</div>
+      <div class="gv-opt"><span class="bead">2</span>오늘 PALETTE 행사 후기 작성하기</div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-final">
+  <h2 class="kr reveal">당신의 분위기는<br>어떤 컬러인가요?</h2>
+  <a href="#apply" class="btn-primary reveal">지금 신청하기
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+  </a>
+</section>
+
+<section class="apply" id="apply">
+  <div class="section-head reveal" style="margin-left:auto; margin-right:auto; text-align:center;">
+    <div class="eyebrow" style="justify-content:center; display:flex;">APPLICATION</div>
+    <h2 class="kr">지금 바로 신청하세요</h2>
+  </div>
+
+  <form class="form-card reveal" id="applyForm">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="f-name">이름<span class="req">*</span></label>
+        <input type="text" id="f-name" name="name" placeholder="홍길동" required>
+      </div>
+      <div class="form-group">
+        <label for="f-age">나이<span class="req">*</span></label>
+        <input type="number" id="f-age" name="age" placeholder="예: 27" min="19" max="39" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="f-phone">연락처<span class="req">*</span></label>
+      <input type="tel" id="f-phone" name="phone" placeholder="010-0000-0000" required>
+    </div>
+
+    <div class="form-group">
+      <label for="f-instagram">인스타그램 아이디 <span style="font-weight:400; color:var(--ink-soft);">(선택)</span></label>
+      <input type="text" id="f-instagram" name="instagram" placeholder="@username">
+    </div>
+
+    <div class="form-group" style="margin-bottom:16px;">
+      <label style="margin-bottom:12px;">관심 있는 항목을 선택해주세요</label>
+      <div class="check-row">
+        <input type="checkbox" id="c-palette" name="interest_palette" checked>
+        <label for="c-palette" style="margin:0; font-weight:500;" class="kr">8월 8일(토) PALETTE 본행사 참여할게요</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="c-aura" name="interest_aura">
+        <label for="c-aura" style="margin:0; font-weight:500;" class="kr">후속 프로그램 [아우라 컬러 진단]도 관심 있어요</label>
+      </div>
+    </div>
+
+    <div class="check-row required">
+      <input type="checkbox" id="c-privacy" name="privacy_agree" required>
+      <label for="c-privacy" style="margin:0;" class="kr">[필수] 신청 접수 및 안내 목적의 개인정보(이름, 연락처) 수집·이용에 동의합니다.</label>
+    </div>
+
+    <button type="submit" class="submit-btn">신청서 제출하기</button>
+    <p class="form-note kr">제출 시 입력하신 메일 앱이 열리며, 신청 내용이 자동으로 채워집니다.</p>
+  </form>
+</section>
+
+<footer>
+  <div>BRANDION × CONNECT LAB</div>
+  <div class="kr">Find Your Color, Create Your Vibe, Brand Your Life.</div>
+  <div>© 2026 BRANDION</div>
+</footer>
+
+<script>
+  const els = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('show'); io.unobserve(e.target); }
+    });
+  }, { threshold:0.15 });
+  els.forEach(el=>io.observe(el));
+
+  // 신청 폼 제출 → 담당 메일로 내용 전달 (메일 앱 실행)
+  // TODO: 실제 접수 이메일 주소로 교체해주세요.
+  const RECEIVER_EMAIL = "connectlab.studio@gmail.com";
+
+  const applyForm = document.getElementById('applyForm');
+  applyForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    const name = document.getElementById('f-name').value.trim();
+    const age = document.getElementById('f-age').value.trim();
+    const phone = document.getElementById('f-phone').value.trim();
+    const insta = document.getElementById('f-instagram').value.trim();
+    const wantsPalette = document.getElementById('c-palette').checked;
+    const wantsAura = document.getElementById('c-aura').checked;
+    const privacyAgree = document.getElementById('c-privacy').checked;
+
+    if(!name || !age || !phone || !privacyAgree){
+      alert('이름, 나이, 연락처와 개인정보 수집 동의는 필수 항목이에요.');
+      return;
+    }
+
+    const subject = `[PALETTE 신청] ${name}님`;
+    const bodyLines = [
+      `이름: ${name}`,
+      `나이: ${age}`,
+      `연락처: ${phone}`,
+      `인스타그램: ${insta || '-'}`,
+      `PALETTE 본행사(8/8) 참여: ${wantsPalette ? '예' : '아니오'}`,
+      `아우라 컬러 진단 관심: ${wantsAura ? '예' : '아니오'}`,
+    ];
+    const body = bodyLines.join('\n');
+    const mailto = `mailto:${RECEIVER_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailto;
+  });
+</script>
+
+</body>
+</html>
