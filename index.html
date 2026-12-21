@@ -259,9 +259,16 @@ body.editing .screen *{user-select:text}
 .edCard{background:linear-gradient(135deg,#FCE4EE,#E9E1FB)!important}
 @media (max-height:520px){
   .screen{padding:.9rem 1.4rem}
-  #s-home .mq,#mq{display:none}
+  .marquee{height:2.4rem}.marquee div{font-size:1rem;gap:1.6rem}
   .hero{font-size:clamp(2.4rem,9vmin,4rem)}
 }
+
+.marquee{background-size:200% 100%;animation:mqbg 9s ease-in-out infinite alternate}
+@keyframes mqbg{from{background-position:0 0}to{background-position:100% 0}}
+.marquee div span:nth-child(4n+2){animation:mqtw 2.4s ease-in-out infinite}
+.marquee div span:nth-child(4n+4){animation:mqtw 2.4s .8s ease-in-out infinite}
+@keyframes mqtw{0%,100%{opacity:.35;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1.25) rotate(45deg)}}
+.marquee div{will-change:transform}
 
 </style></head><body>
 <div id="rotate"><div style="font-size:4rem">⟳</div>태블릿을 가로로 돌려 주세요</div>
