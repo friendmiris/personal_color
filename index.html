@@ -229,6 +229,21 @@ a.outfit,a.pal .p,.pal a.p{text-decoration:none;color:inherit;cursor:pointer}
 a.outfit u,.pal a.p u,.prod u{text-decoration:none;font-size:.72rem;font-weight:800;color:var(--pk2,#c2578a);margin-left:auto}
 a.outfit u{margin:.2rem 0 0}
 a.outfit:active,.pal a.p:active{transform:scale(.98)}
+.smBox{margin-top:.2rem;display:flex;flex-direction:column;gap:.45rem}
+.smT{font-weight:800;font-size:.9rem}.smL{font-size:.74rem;font-weight:800;color:var(--ink2);margin-bottom:.25rem}
+.seg{display:inline-flex;background:#fff;border:var(--bd);border-radius:999px;padding:.2rem;align-self:flex-start}
+.seg button{border:0;background:transparent;padding:.35rem 1.1rem;border-radius:999px;font-weight:800;font-size:.85rem;cursor:pointer;color:var(--ink2)}
+.seg button.on{background:var(--grad);color:#fff}
+.smChips{display:flex;flex-wrap:wrap;gap:.35rem}.smChips button{border:var(--bd);background:#fff;border-radius:999px;padding:.32rem .75rem;font-size:.78rem;font-weight:700;cursor:pointer;color:var(--ink)}
+.smChips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.smRow{display:flex;gap:1.4rem}.samples button{width:2rem;height:2rem}.samples button.on{outline:3px solid var(--ink);outline-offset:2px}
+
+.okIc{width:9rem;height:9rem;animation:okPop .7s cubic-bezier(.2,1.4,.4,1) both}
+.okIc .okck{stroke-dasharray:60;stroke-dashoffset:60;animation:okDraw .5s .45s ease-out forwards}
+.okIc .okst{transform-origin:80px 80px;animation:okTw 3s ease-in-out infinite}
+@keyframes okPop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+@keyframes okDraw{to{stroke-dashoffset:0}}
+@keyframes okTw{0%,100%{opacity:1;transform:rotate(0)}50%{opacity:.55;transform:rotate(8deg)}}
 
 </style></head><body>
 <div id="rotate"><div style="font-size:4rem">⟳</div>태블릿을 가로로 돌려 주세요</div>
@@ -316,7 +331,11 @@ a.outfit:active,.pal a.p:active{transform:scale(.98)}
         <button class="btn sm" id="flip" type="button">카메라 전환</button>
         <button class="btn sm" data-go="s-guide" type="button">← 이전</button>
       </div>
-      <div style="margin-top:.4rem"><div style="font-weight:800;font-size:.9rem;margin-bottom:.5rem">카메라 없이 체험하기 · 샘플 얼굴</div><div class="samples" id="samples"></div></div>
+      <div class="smBox" id="smBox"><div class="smT">카메라 없이 체험하기 · 샘플 얼굴</div>
+        <div class="seg" id="smG"></div>
+        <div class="smL">헤어스타일</div><div class="smChips" id="smStyle"></div>
+        <div class="smRow"><div><div class="smL">피부톤</div><div class="samples" id="samples"></div></div><div><div class="smL">머리색</div><div class="samples" id="smHair"></div></div></div>
+      </div>
     </div>
   </section>
 
@@ -363,7 +382,11 @@ a.outfit:active,.pal a.p:active{transform:scale(.98)}
 
   <!-- DONE -->
   <section class="screen" id="s-done" style="flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;text-align:center">
-    <div style="font-size:5rem">🎉</div>
+    <svg class="okIc" viewBox="0 0 160 160" aria-hidden="true"><defs><linearGradient id="okg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4A6C4"/><stop offset="1" stop-color="#A99BE8"/></linearGradient></defs>
+<circle cx="80" cy="80" r="70" fill="#F7E6F2" opacity=".7"/><circle cx="80" cy="80" r="54" fill="none" stroke="#E4CBEF" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/>
+<circle cx="80" cy="80" r="40" fill="url(#okg)"/><path class="okck" d="M62 81 L75 94 L100 66" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="okst"><path d="M132 22 Q132 34 144 34 Q132 34 132 46 Q132 34 120 34 Q132 34 132 22Z" fill="#F4A6C4"/><path d="M26 40 Q26 48 34 48 Q26 48 26 56 Q26 48 18 48 Q26 48 26 40Z" fill="#B8A9EE"/><path d="M124 113 Q124 120 131 120 Q124 120 124 127 Q124 120 117 120 Q124 120 124 113Z" fill="#B8A9EE"/><path d="M34 112 Q34 122 44 122 Q34 122 34 132 Q34 122 24 122 Q34 122 34 112Z" fill="#F4A6C4"/></g>
+<circle cx="20" cy="88" r="2.6" fill="#F8C9DA"/><circle cx="142" cy="78" r="2.6" fill="#D6C9F5"/><circle cx="100" cy="14" r="2.2" fill="#D6C9F5"/><circle cx="52" cy="144" r="2.2" fill="#F8C9DA"/></svg>
     <h2 class="ttl">신청이 접수되었어요</h2>
     <div class="card" style="max-width:40rem"><div class="desc" id="doneTxt"></div></div>
     <button class="btn primary big" id="doneHome" type="button">처음으로</button>
@@ -2913,18 +2936,54 @@ function commentFor(f,t){
 
 /* ===== sample face renderer (camera-less mode) ===== */
 const SAMPLE_SKINS=[['#F4D9D0','#3a2a24'],['#EBC8B5','#5b3b2a'],['#E6BC98','#7a5636'],['#DDAA80','#4a3020'],['#C98B63','#2a1d16'],['#9E6648','#17110d']];
-function drawSampleFace(cv,idx){
+const HAIR_COLS=['#1d1512','#3b2a20','#6b4a30','#a07a4a','#b9a58a','#8a3f3a'];
+const SM_STYLES={f:[['long','긴 생머리'],['bangs','앞머리 긴 머리'],['wave','웨이브'],['bob','단발'],['short','숏컷'],['pony','포니테일'],['bun','똥머리']],
+ m:[['crop','크롭컷'],['twoblock','투블럭'],['part','가르마'],['dandy','댄디'],['leaf','리프컷'],['perm','펌'],['buzz','삭발·스포츠']]};
+function drawSampleFace(cv,o){
+  if(typeof o==='number')o={g:'f',style:'long',skin:o,hair:0};
   const W=cv.width,H=cv.height,g=cv.getContext('2d');
-  const [skin,hair]=SAMPLE_SKINS[idx];
-  g.fillStyle='#e8e4de';g.fillRect(0,0,W,H);
-  g.fillStyle='#d9d4cc';g.fillRect(0,H*.78,W,H*.22);
-  g.fillStyle=hair;g.beginPath();g.ellipse(W*.5,H*.40,W*.19,H*.33,0,0,Math.PI*2);g.fill();
+  const skin=SAMPLE_SKINS[o.skin][0],hair=HAIR_COLS[o.hair],male=o.g==='m',st=o.style;
+  const E=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(W*x,H*y,W*rx,H*ry,0,0,Math.PI*2);g.fill()};
+  const R=(x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(W*x,H*y,W*w,H*h,Math.min(W*w,H*h)*r);g.fill()};
+  const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return 'rgb('+A.map((v,k)=>Math.round(v+(B[k]-v)*t)).join(',')+')'};
+  g.fillStyle='#e8e4de';g.fillRect(0,0,W,H);g.fillStyle='#d9d4cc';g.fillRect(0,H*.78,W,H*.22);
+  // back hair
+  const back={long:()=>{E(.5,.40,.19,.33,hair);R(.30,.36,.40,.54,.28,hair)},bangs:()=>{E(.5,.40,.19,.33,hair);R(.30,.36,.40,.54,.28,hair)},
+    wave:()=>{E(.5,.40,.19,.33,hair);R(.31,.36,.38,.5,.28,hair);[.52,.64,.76].forEach(y=>{E(.305,y,.032,.045,hair);E(.695,y,.032,.045,hair)})},
+    bob:()=>{E(.5,.40,.19,.33,hair);R(.31,.30,.38,.40,.30,hair)},short:()=>E(.5,.38,.18,.31,hair),
+    pony:()=>{E(.5,.38,.18,.31,hair);g.save();g.translate(W*.72,H*.46);g.rotate(.25);E(0,0,.035,.17,hair);g.restore()},
+    bun:()=>{E(.5,.38,.18,.31,hair);E(.5,.075,.05,.062,hair)},
+    crop:()=>E(.5,.38,.17,.30,hair),twoblock:()=>E(.5,.38,.17,.30,mix(hair,skin,.5)),part:()=>E(.5,.38,.175,.305,hair),dandy:()=>E(.5,.38,.175,.305,hair),
+    leaf:()=>{E(.5,.40,.185,.31,hair);R(.318,.34,.364,.28,.3,hair)},perm:()=>E(.5,.38,.18,.30,hair),buzz:()=>E(.5,.38,.165,.295,mix(hair,skin,.62))};
+  back[st]();
+  // neck + shoulders
   g.fillStyle=skin;g.fillRect(W*.45,H*.62,W*.10,H*.2);
-  g.fillStyle='#6b6a72';g.beginPath();g.ellipse(W*.5,H*1.02,W*.34,H*.2,0,0,Math.PI*2);g.fill();
-  g.fillStyle=skin;g.beginPath();g.ellipse(W*.5,H*.44,W*.155,H*.28,0,0,Math.PI*2);g.fill();
-  g.fillStyle=hair;g.beginPath();g.ellipse(W*.5,H*.17,W*.17,H*.07,0,0,Math.PI*2);g.fill();
-  g.fillStyle='#2b2220';[-.06,.06].forEach(o=>{g.beginPath();g.ellipse(W*(.5+o),H*.40,W*.012,H*.014,0,0,Math.PI*2);g.fill();g.fillRect(W*(.5+o)-W*.025,H*.36,W*.05,H*.008)});
-  g.fillStyle='rgba(150,60,60,.55)';g.beginPath();g.ellipse(W*.5,H*.58,W*.03,H*.014,0,0,Math.PI*2);g.fill();
+  E(.5,1.02,male?.40:.34,.2,male?'#4d5566':'#e9b9c6');
+  if(!male){g.fillStyle=skin;g.beginPath();g.moveTo(W*.43,H*.80);g.quadraticCurveTo(W*.5,H*.90,W*.57,H*.80);g.fill()}
+  // long hair falling forward over shoulders
+  if(['long','bangs','wave'].includes(st)){R(.305,.40,.052,.50,.5,hair);R(.643,.40,.052,.50,.5,hair)}
+  if(st==='bob'){R(.31,.36,.05,.32,.5,hair);R(.64,.36,.05,.32,.5,hair)}
+  // face
+  E(.5,.44,male?.163:.155,.28,skin);
+  // ears
+  E(.337,.45,.012,.03,skin);E(.663,.45,.012,.03,skin);
+  // front hair
+  const cap=(rx=.17,ry=.075,y=.17)=>E(.5,y,rx,ry,hair);
+  const front={long:()=>{cap();g.fillStyle=hair;g.beginPath();g.ellipse(W*.43,H*.22,W*.09,H*.07,-.5,0,Math.PI*2);g.fill()},
+    bangs:()=>{cap(.17,.08,.17);E(.5,.235,.155,.065,hair)},wave:()=>{cap();g.fillStyle=hair;g.beginPath();g.ellipse(W*.57,H*.22,W*.09,H*.07,.5,0,Math.PI*2);g.fill()},
+    bob:()=>{cap(.17,.08,.17);E(.5,.225,.15,.05,hair)},short:()=>{cap(.17,.08,.17);g.fillStyle=hair;g.beginPath();g.ellipse(W*.42,H*.23,W*.085,H*.05,-.4,0,Math.PI*2);g.fill()},
+    pony:()=>cap(.165,.07,.175),bun:()=>cap(.165,.07,.175),
+    crop:()=>{cap(.17,.085,.17);E(.5,.215,.15,.04,hair)},twoblock:()=>{E(.5,.15,.145,.09,hair)},
+    part:()=>{cap(.175,.09,.165);g.strokeStyle=skin;g.lineWidth=H*.007;g.beginPath();g.moveTo(W*.455,H*.10);g.quadraticCurveTo(W*.47,H*.17,W*.43,H*.24);g.stroke()},
+    dandy:()=>{E(.5,.14,.178,.095,hair);E(.5,.2,.15,.045,hair)},leaf:()=>{cap(.175,.085,.165);E(.43,.23,.07,.045,hair);E(.57,.23,.07,.045,hair)},
+    perm:()=>{[.37,.43,.5,.57,.63].forEach((x,k)=>E(x,.145-(k%2)*.02,.05,.06,hair));E(.5,.19,.16,.05,hair)},buzz:()=>E(.5,.2,.15,.07,mix(hair,skin,.62))};
+  front[st]();
+  // features
+  g.fillStyle='#2b2220';[-.06,.06].forEach(x=>{E(.5+x,.40,.012,.014,'#2b2220');
+    g.fillStyle=mix(hair,'#000000',.2);g.fillRect(W*(.5+x)-W*(male?.03:.026),H*(male?.355:.362),W*(male?.06:.052),H*(male?.014:.007));
+    if(!male){g.strokeStyle='#2b2220';g.lineWidth=2;g.beginPath();g.moveTo(W*(.5+x)-W*.013,H*.395);g.lineTo(W*(.5+x)-W*.017*(x>0?-1:1),H*.388);g.stroke()}});
+  E(.5,.58,male?.026:.032,male?.011:.016,male?'rgba(140,80,70,.5)':'rgba(190,70,95,.6)');
+  g.strokeStyle='rgba(120,80,70,.25)';g.lineWidth=2;g.beginPath();g.moveTo(W*.5,H*.43);g.lineTo(W*.497,H*.50);g.stroke();
 }
 
 /* ===== CONFIG / BACKEND ===== */
@@ -3077,9 +3136,18 @@ function liteLoop(){
   },500);
 }
 $('flip').onclick=()=>{S.facing=S.facing==='user'?'environment':'user';startCam()};
-$('samples').innerHTML=SAMPLE_SKINS.map((s,i)=>`<button type="button" data-s="${i}" style="background:${s[0]}" aria-label="샘플 ${i+1}"></button>`).join('');
-$('samples').onclick=e=>{const b=e.target.closest('button');if(!b)return;stopCam();clearInterval(liteT);S.useSample=true;S.sIdx=+b.dataset.s;
-  const cv=$('sampleCv');cv.classList.remove('hide');vid.classList.add('hide');drawSampleFace(cv,S.sIdx);$('shoot').disabled=false;setLite('good','샘플 얼굴로 체험 중이에요')};
+S.sm={g:'f',style:'long',skin:1,hair:1};
+function smRender(){
+  $('smG').innerHTML=[['f','여성'],['m','남성']].map(([k,t])=>`<button type="button" data-g="${k}" class="${S.sm.g===k?'on':''}">${t}</button>`).join('');
+  $('smStyle').innerHTML=SM_STYLES[S.sm.g].map(([k,t])=>`<button type="button" data-st="${k}" class="${S.sm.style===k?'on':''}">${t}</button>`).join('');
+  $('samples').innerHTML=SAMPLE_SKINS.map((s,i)=>`<button type="button" data-s="${i}" class="${S.sm.skin===i?'on':''}" style="background:${s[0]}" aria-label="피부톤 ${i+1}"></button>`).join('');
+  $('smHair').innerHTML=HAIR_COLS.map((c,i)=>`<button type="button" data-h="${i}" class="${S.sm.hair===i?'on':''}" style="background:${c}" aria-label="머리색 ${i+1}"></button>`).join('');
+}
+function smShow(){stopCam();clearInterval(liteT);S.useSample=true;S.sIdx=S.sm.skin;smRender();
+  const cv=$('sampleCv');cv.classList.remove('hide');vid.classList.add('hide');drawSampleFace(cv,S.sm);$('shoot').disabled=false;setLite('good','샘플 얼굴로 체험 중이에요')}
+$('smBox').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.g){S.sm.g=d.g;S.sm.style=SM_STYLES[d.g][0][0]}else if(d.st)S.sm.style=d.st;else if(d.s!==undefined)S.sm.skin=+d.s;else if(d.h!==undefined)S.sm.hair=+d.h;else return;smShow()};
+smRender();
 function grab(){
   const cv=document.createElement('canvas');cv.width=720;cv.height=540;const g=cv.getContext('2d');
   if(S.useSample){g.drawImage($('sampleCv'),0,0);return cv}
@@ -3189,14 +3257,43 @@ function beautyHTML(r){const t=TYPES[r.idx],pr=PRODUCTS[t.key];
  <div class="sec"><h3>아이 섀도</h3><div class="prods">${pr.eye.map(x=>prodCard('EYE',x)).join('')}</div></div>
  <div class="sec"><h3>메이크업 포인트</h3><div class="kv"><div><b>TIP</b>${BEAUTY_TIP[t.season]}</div><div><b>메탈 · 액세서리</b>${t.metal}</div></div>
  <p class="fine">· 위 제품은 퍼스널컬러별 추천 후기·가이드를 참고해 고른 실제 제품이에요. 스와치는 대략적인 색감이며, 조명과 피부톤에 따라 다르게 발색돼요.<br>· 단종·리뉴얼로 호수가 바뀔 수 있으니 구매 전 테스트를 권해요.</p></div>`}
-function outfitSVG(top,bot,acc){const s='stroke="rgba(59,47,62,.35)" stroke-width="2" stroke-linejoin="round"';return `<svg viewBox="0 0 100 120"><path d="M30 8 L42 14 Q50 22 58 14 L70 8 L90 28 L78 40 L70 34 L70 66 L30 66 L30 34 L22 40 L10 28Z" fill="${top}" ${s}/><path d="M30 66 H70 L72 112 H54 L50 82 L46 112 H28Z" fill="${bot}" ${s}/><circle cx="84" cy="80" r="9" fill="${acc}" ${s}/></svg>`}
+let _ofN=0;
+function shade(h,t){const p=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),m=t<0?0:255,k=Math.abs(t);return '#'+p.map(v=>Math.round(v+(m-v)*k).toString(16).padStart(2,'0')).join('')}
+function outfitSVG(top,bot,acc,kind=0){
+  const id='og'+(_ofN++),d=(c)=>shade(c,-.14),l=(c)=>shade(c,.28),bg=shade(top,.82);
+  const defs=`<defs><linearGradient id="${id}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${l(top)}"/><stop offset="1" stop-color="${top}"/></linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${l(bot)}"/><stop offset="1" stop-color="${bot}"/></linearGradient></defs><circle cx="60" cy="72" r="54" fill="${bg}"/><ellipse cx="60" cy="136" rx="30" ry="3.2" fill="rgba(59,47,62,.10)"/>`;
+  let body='';
+  if(kind===0){ // knit + wide pants + shoulder bag
+    body=`<path d="M44 90 H76 L88 134 H64 L60 106 L56 134 H32Z" fill="url(#${id}b)"/><path d="M60 92 V106" stroke="${d(bot)}" stroke-width="1.2"/><path d="M44 90 H76 L78 98 H42Z" fill="${d(bot)}" opacity=".35"/>
+    <path d="M36 32 Q47 25 53 27 Q60 33 67 27 Q73 25 84 32 L100 70 Q101 73 98 74 L90 78 Q87 79 86 76 L82 62 V92 Q60 97 38 92 V62 L34 76 Q33 79 30 78 L22 74 Q19 73 20 70Z" fill="url(#${id}t)"/>
+    <path d="M53 27 Q60 40 67 27 Q60 34 53 27Z" fill="${d(top)}"/><rect x="38" y="86" width="44" height="7" rx="3" fill="${d(top)}" opacity=".55"/>
+    <path d="M24 66 L20 70 L30 78 L34 72Z" fill="${d(top)}" opacity=".5"/><path d="M96 66 L100 70 L90 78 L86 72Z" fill="${d(top)}" opacity=".5"/>
+    <path d="M40 36 Q38 60 40 84" stroke="#fff" stroke-opacity=".25" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M92 74 Q104 60 100 98" stroke="${d(acc)}" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="88" y="94" width="22" height="17" rx="5" fill="${acc}"/><path d="M88 100 H110" stroke="${d(acc)}" stroke-width="1.4"/><circle cx="99" cy="103" r="1.6" fill="#fff" opacity=".8"/>`;
+  }else if(kind===1){ // blouse + pleated midi skirt + tote
+    body=`<path d="M42 78 H78 L90 132 H30Z" fill="url(#${id}b)"/>${[48,54,60,66,72].map((x,k)=>`<path d="M${x} 80 L${x+(x-60)*1.1} 131" stroke="${d(bot)}" stroke-width="1.1" opacity=".55"/>`).join('')}
+    <rect x="42" y="74" width="36" height="6" rx="2" fill="${d(bot)}"/><rect x="56" y="74.5" width="8" height="5" rx="1.2" fill="${acc}"/>
+    <path d="M40 30 L52 25 L60 34 L68 25 L80 30 L94 62 L84 67 L80 52 V78 H40 V52 L36 67 L26 62Z" fill="url(#${id}t)"/>
+    <path d="M52 25 L60 34 L56 44 L47 31Z" fill="${l(top)}"/><path d="M68 25 L60 34 L64 44 L73 31Z" fill="${l(top)}"/><path d="M52 25 L60 34 L56 44 L47 31Z M68 25 L60 34 L64 44 L73 31Z" fill="none" stroke="${d(top)}" stroke-width=".8" opacity=".6"/>
+    <path d="M60 36 V76" stroke="${d(top)}" stroke-width=".9" opacity=".5"/>${[46,56,66].map(y=>`<circle cx="60" cy="${y}" r="1" fill="${d(top)}"/>`).join('')}
+    <path d="M26 62 L32 72 L38 68 L36 66Z M94 62 L88 72 L82 68 L84 66Z" fill="${d(top)}" opacity=".45"/>
+    <path d="M12 96 Q12 84 22 84 Q32 84 32 96" stroke="${d(acc)}" stroke-width="2" fill="none"/><path d="M8 96 H36 L33 118 Q32 120 30 120 H14 Q12 120 11 118Z" fill="${acc}"/><path d="M8 96 H36" stroke="${d(acc)}" stroke-width="1.5"/>`;
+  }else{ // dress + belt + clutch + heels
+    body=`<path d="M45 30 Q53 26 55 27 L60 38 L65 27 Q67 26 75 30 L82 52 L76 56 Q80 78 98 126 Q60 134 22 126 Q40 78 44 56 L38 52Z" fill="url(#${id}t)"/>
+    <path d="M55 27 L60 40 L65 27" fill="${d(top)}" opacity=".5"/><path d="M44 56 Q60 62 76 56 L77 64 Q60 70 43 64Z" fill="${acc}"/><rect x="56" y="58" width="8" height="8" rx="1.6" fill="${shade(acc,.35)}" opacity=".9"/>
+    <path d="M52 76 Q46 100 36 124 M68 76 Q74 100 84 124 M60 78 V128" stroke="${d(top)}" stroke-width="1" opacity=".35" fill="none"/>
+    <path d="M38 52 L30 60 Q29 62 31 63 L38 62Z M82 52 L90 60 Q91 62 89 63 L82 62Z" fill="${d(top)}" opacity=".45"/>
+    <path d="M92 108 H110 Q112 108 112 110 V120 Q112 122 110 122 H92 Q90 122 90 120 V110 Q90 108 92 108Z" fill="${bot}"/><path d="M94 108 V122" stroke="#fff" stroke-opacity=".3"/><circle cx="108" cy="115" r="1.4" fill="${shade(bot,.5)}"/>
+    <path d="M30 132 Q30 126 36 126 L44 132Z" fill="${bot}" opacity=".0"/>`;
+  }
+  return `<svg viewBox="0 0 120 140">${defs}${body}</svg>`}
 function styleHTML(r){
   const t=TYPES[r.idx],st=STYLE_BY_SEASON[t.season],b=t.best,n=t.neutral;
-  const combos=[['데일리 룩',b[0],n[1],b[4],CLOTHES[0]],['오피스 룩',n[0],b[2],b[5],CLOTHES[2]],['포인트 룩',b[6],n[0],b[3],CLOTHES[1]]];
+  const combos=[['데일리 룩',b[0],n[1],b[4],CLOTHES[0],0],['오피스 룩',n[0],b[2],b[5],CLOTHES[2],1],['포인트 룩',b[6],n[0],b[3],CLOTHES[1],2]];
   const items=[[b[0],CLOTHES[0]],[b[2],CLOTHES[1]],[b[1],CLOTHES[2]],[b[3],CLOTHES[3]]];
   return `<div class="cols"><div><h3 style="font-family:'Gowun Batang',serif;font-size:1.5rem;font-weight:700;margin-bottom:.9rem">의류 가이드</h3><div class="kv"><div><b>어울리는 패턴</b>${st.pattern}</div><div><b>어울리는 소재</b>${st.fabric}</div><div><b>피하면 좋은 것</b>${st.avoid}</div><div><b>기본 색 (베이스)</b>${n.map(c=>`<span class="dot" style="background:${c.hex}"></span>${c.name}`).join(' &nbsp; ')}</div></div></div>
   <div><h3 style="font-family:'Gowun Batang',serif;font-size:1.5rem;font-weight:700;margin-bottom:.9rem">헤어 컬러</h3><div class="pal">${pal(t.hair)}</div></div></div>
-  <div class="sec"><h3>코디 조합 <small>베스트 컬러로 만든 예시</small></h3><div class="outfits">${combos.map(c=>`<a class="outfit" target="_blank" rel="noopener" href="${zz(c[1].name.replace(/[A-Za-z]/g,'').trim()+' '+c[4].kind)}">${outfitSVG(c[1].hex,c[2].hex,c[3].hex)}<b>${c[0]}</b><small>${c[1].name} · ${c[2].name} · ${c[3].name}</small><u>지그재그에서 찾기 ›</u></a>`).join('')}</div></div>
+  <div class="sec"><h3>코디 조합 <small>베스트 컬러로 만든 예시</small></h3><div class="outfits">${combos.map(c=>`<a class="outfit" target="_blank" rel="noopener" href="${zz(c[1].name.replace(/[A-Za-z]/g,'').trim()+' '+c[4].kind)}">${outfitSVG(c[1].hex,c[2].hex,c[3].hex,c[5])}<b>${c[0]}</b><small>${c[1].name} · ${c[2].name} · ${c[3].name}</small><u>지그재그에서 찾기 ›</u></a>`).join('')}</div></div>
   <div class="sec"><h3>이런 옷을 골라보세요 <small>실제 판매 상품 · 컬러는 아래 색상을 참고</small></h3><div class="prods">${items.map(([c,x])=>{const inner=`<i style="background:${c.hex}"></i><div><b>${x.kind}</b><span>${x.brand} ${x.name}</span><small>추천 컬러 · ${c.name}</small></div><u>사진 보기 ›</u>`;return `<a class="prod" target="_blank" rel="noopener" href="${imgQ(x.brand,x.name+' '+c.name.replace(/[A-Za-z]/g,''))}">${inner}</a>`}).join('')}</div>
   <p class="fine">· 코디 그림은 컬러 조합을 보여주는 일러스트 예시예요. 카드를 누르면 지그재그·네이버에서 실제 상품 사진을 검색해요.<br>· 해당 컬러가 판매 중인지는 시즌별 재고에 따라 달라요. 없으면 비슷한 톤의 색을 골라 주세요.</p></div>`;
 }
