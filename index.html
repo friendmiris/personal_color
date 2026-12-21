@@ -3387,7 +3387,7 @@ function baseWord(hex){
   if(h<300)return l>.7?'라벤더':'퍼플';
   return l<.4?'버건디':'핑크';
 }
-const zz=q=>'https://zigzag.kr/search?keyword='+encodeURIComponent(q);
+const zz=q=>'https://search.shopping.naver.com/search/all?query='+encodeURIComponent('여성 '+q);
 const imgQ=(b,n)=>'https://search.naver.com/search.naver?where=image&query='+encodeURIComponent(b+' '+n);
 function prodCard(kind,x){const [br,nm,hex]=x;const inner=`<i style="background:${hex}"></i><div><b>${kind}</b><span>${esc(nm)}</span><small>${esc(br)}</small></div>${SHEET?'<u>검색 ›</u>':''}`;
   return SHEET?`<a class="prod" target="_blank" rel="noopener" href="${shopQ(br,nm)}">${inner}</a>`:`<div class="prod">${inner}</div>`}
@@ -3433,9 +3433,9 @@ function styleHTML(r){
   const items=[[b[0],CLOTHES[0]],[b[2],CLOTHES[1]],[b[1],CLOTHES[2]],[b[3],CLOTHES[3]]];
   return `<div class="cols"><div><h3 style="font-family:'Gowun Batang',serif;font-size:1.5rem;font-weight:700;margin-bottom:.9rem">의류 가이드</h3><div class="kv"><div><b>어울리는 패턴</b>${st.pattern}</div><div><b>어울리는 소재</b>${st.fabric}</div><div><b>피하면 좋은 것</b>${st.avoid}</div><div><b>기본 색 (베이스)</b>${n.map(c=>`<span class="dot" style="background:${c.hex}"></span>${c.name}`).join(' &nbsp; ')}</div></div></div>
   <div><h3 style="font-family:'Gowun Batang',serif;font-size:1.5rem;font-weight:700;margin-bottom:.9rem">헤어 컬러</h3><div class="pal">${pal(t.hair)}</div></div></div>
-  <div class="sec"><h3>코디 조합 <small>베스트 컬러로 만든 예시</small></h3><div class="outfits">${combos.map(c=>`<a class="outfit" target="_blank" rel="noopener" href="${zz(baseWord(c[1].hex)+' '+['니트','블라우스','원피스'][c[5]])}">${outfitSVG(c[1].hex,c[2].hex,c[3].hex,c[5])}<b>${c[0]}</b><small>${c[1].name} · ${c[2].name} · ${c[3].name}</small><u>지그재그에서 찾기 ›</u></a>`).join('')}</div></div>
+  <div class="sec"><h3>코디 조합 <small>베스트 컬러로 만든 예시</small></h3><div class="outfits">${combos.map(c=>`<a class="outfit" target="_blank" rel="noopener" href="${zz(baseWord(c[1].hex)+' '+['니트','블라우스','원피스'][c[5]])}">${outfitSVG(c[1].hex,c[2].hex,c[3].hex,c[5])}<b>${c[0]}</b><small>${c[1].name} · ${c[2].name} · ${c[3].name}</small><u>쇼핑 검색 ›</u></a>`).join('')}</div></div>
   <div class="sec"><h3>이런 옷을 골라보세요 <small>실제 판매 상품 · 컬러는 아래 색상을 참고</small></h3><div class="prods">${items.map(([c,x])=>{const inner=`<i style="background:${c.hex}"></i><div><b>${x.kind}</b><span>${x.brand} ${x.name}</span><small>추천 컬러 · ${c.name}</small></div><u>사진 보기 ›</u>`;return `<a class="prod" target="_blank" rel="noopener" href="${imgQ(x.brand,x.name+' '+baseWord(c.hex))}">${inner}</a>`}).join('')}</div>
-  <p class="fine">· 코디 그림은 컬러 조합을 보여주는 일러스트 예시예요. 카드를 누르면 지그재그·네이버에서 실제 상품 사진을 검색해요.<br>· 해당 컬러가 판매 중인지는 시즌별 재고에 따라 달라요. 없으면 비슷한 톤의 색을 골라 주세요.</p></div>`;
+  <p class="fine">· 코디 그림은 컬러 조합을 보여주는 일러스트 예시예요. 카드를 누르면 네이버 쇼핑·이미지에서 실제 상품 사진을 검색해요.<br>· 해당 컬러가 판매 중인지는 시즌별 재고에 따라 달라요. 없으면 비슷한 톤의 색을 골라 주세요.</p></div>`;
 }
 
 /* drape */
