@@ -339,6 +339,7 @@ body.editing .screen *{user-select:text}
       <span class="eyebrow" style="align-self:flex-start">STEP 3</span>
       <h2 class="ttl" style="font-size:2.1rem">얼굴을 점선 안에<br>맞춰 주세요</h2>
       <div class="lite" id="lite"><i></i><span id="liteTxt">카메라를 켜는 중이에요…</span></div>
+      <button type="button" class="btn hide" id="camRetry" style="margin-top:.5rem">카메라 다시 켜기</button>
       <button class="btn primary big" id="shoot" type="button" disabled>촬영하기</button>
       <div style="display:flex;gap:.6rem;flex-wrap:wrap">
         <button class="btn sm" id="flip" type="button">카메라 전환</button>
@@ -3243,16 +3244,38 @@ $('gNext').onclick=()=>go('s-camera');
 /* ===== CAMERA ===== */
 const vid=$('vid');let liteT;
 function setLite(k,t){$('lite').className='lite '+k;$('liteTxt').textContent=t}
+const IN_APP=/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|; wv\)|DaumApps|Whale.*Mobile/i.test(navigator.userAgent);
+function camErr(e){
+  const n=(e&&e.name)||'';
+  if(!window.isSecureContext)return '보안 연결(https)에서만 카메라를 쓸 수 있어요';
+  if(IN_APP)return '앱 안의 브라우저에서는 카메라가 막혀요 · 크롬이나 사파리로 열어 주세요';
+  if(n==='NotAllowedError'||n==='SecurityError'||n==='PermissionDeniedError')return '카메라 권한이 꺼져 있어요 · 주소창 왼쪽 자물쇠에서 카메라를 허용해 주세요';
+  if(n==='NotFoundError'||n==='DevicesNotFoundError')return '카메라를 찾지 못했어요 · 기기에 카메라가 있는지 확인해 주세요';
+  if(n==='NotReadableError'||n==='TrackStartError'||n==='AbortError')return '다른 앱이 카메라를 쓰고 있어요 · 다른 앱을 닫고 다시 눌러 주세요';
+  return '카메라를 켜지 못했어요 · 다시 시도하거나 아래 샘플로 체험해 보세요';
+}
+async function openStream(){
+  const f=S.facing;
+  const tries=[{video:{facingMode:{ideal:f},width:{ideal:1280},height:{ideal:960}},audio:false},{video:{facingMode:{ideal:f}},audio:false},{video:true,audio:false}];
+  let last;
+  for(const c of tries){
+    try{return await navigator.mediaDevices.getUserMedia(c)}
+    catch(e){last=e;if(['NotAllowedError','SecurityError','PermissionDeniedError','NotReadableError'].includes(e.name))break}
+  }
+  throw last;
+}
 async function startCam(){
   stopCam();S.useSample=false;$('sampleCv').classList.add('hide');vid.classList.remove('hide');$('shoot').disabled=true;
-  setLite('','카메라를 켜는 중이에요…');
-  if(!navigator.mediaDevices?.getUserMedia){setLite('bad','카메라를 쓸 수 없어요 · 아래 샘플로 체험해 보세요');return}
+  $('camRetry').classList.add('hide');setLite('','카메라를 켜는 중이에요…');
+  if(!navigator.mediaDevices?.getUserMedia){setLite('bad',camErr({name:'NotSupported'}));$('camRetry').classList.remove('hide');return}
   try{
-    S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:S.facing,width:{ideal:1280},height:{ideal:960}},audio:false});
-    vid.srcObject=S.stream;vid.style.transform=S.facing==='user'?'scaleX(-1)':'none';await vid.play().catch(()=>{});
+    S.stream=await openStream();
+    vid.srcObject=S.stream;vid.style.transform=S.facing==='user'?'scaleX(-1)':'none';
+    await Promise.race([vid.play().catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);
     $('shoot').disabled=false;liteLoop();
-  }catch(e){setLite('bad','카메라를 쓸 수 없어요 · 아래 샘플로 체험해 보세요')}
+  }catch(e){setLite('bad',camErr(e));$('camRetry').classList.remove('hide')}
 }
+$('camRetry').onclick=()=>startCam();
 function stopCam(){clearInterval(liteT);if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null}}
 function liteLoop(){
   const c=document.createElement('canvas');c.width=64;c.height=48;const g=c.getContext('2d',{willReadFrequently:true});
