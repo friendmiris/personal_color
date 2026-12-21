@@ -3400,7 +3400,7 @@ function beautyHTML(r){const t=TYPES[r.idx],pr=PRODUCTS[t.key];
 let _ofN=0;
 function shade(h,t){const p=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),m=t<0?0:255,k=Math.abs(t);return '#'+p.map(v=>Math.round(v+(m-v)*k).toString(16).padStart(2,'0')).join('')}
 function outfitSVG(top,bot,acc,kind=0){
-  const id='og'+(_ofN++),d=(c)=>shade(c,-.14),l=(c)=>shade(c,.28),bg=shade(top,.82);
+  const id='og'+(_ofN++),d=(c)=>shade(c,-.14),l=(c)=>shade(c,.28),lum=h=>{const p=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return (.299*p[0]+.587*p[1]+.114*p[2])/255},bg=(lum(top)>.8||lum(bot)>.8||lum(acc)>.85)?'#E6DDF2':shade(top,.82);
   const defs=`<defs><linearGradient id="${id}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${l(top)}"/><stop offset="1" stop-color="${top}"/></linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${l(bot)}"/><stop offset="1" stop-color="${bot}"/></linearGradient></defs><circle cx="60" cy="72" r="54" fill="${bg}"/><ellipse cx="60" cy="136" rx="30" ry="3.2" fill="rgba(59,47,62,.10)"/>`;
   let body='';
   if(kind===0){ // knit + wide pants + shoulder bag
@@ -3426,7 +3426,7 @@ function outfitSVG(top,bot,acc,kind=0){
     <path d="M92 108 H110 Q112 108 112 110 V120 Q112 122 110 122 H92 Q90 122 90 120 V110 Q90 108 92 108Z" fill="${bot}"/><path d="M94 108 V122" stroke="#fff" stroke-opacity=".3"/><circle cx="108" cy="115" r="1.4" fill="${shade(bot,.5)}"/>
     <path d="M30 132 Q30 126 36 126 L44 132Z" fill="${bot}" opacity=".0"/>`;
   }
-  return `<svg viewBox="0 0 120 140">${defs}${body}</svg>`}
+  return `<svg viewBox="0 0 120 140">${defs}<g stroke="rgba(59,47,62,.28)" stroke-width=".9" stroke-linejoin="round">${body}</g></svg>`}
 function styleHTML(r){
   const t=TYPES[r.idx],st=STYLE_BY_SEASON[t.season],b=t.best,n=t.neutral;
   const combos=[['데일리 룩',b[0],n[1],b[4],CLOTHES[0],0],['오피스 룩',n[0],b[2],b[5],CLOTHES[2],1],['포인트 룩',b[6],n[0],b[3],CLOTHES[1],2]];
