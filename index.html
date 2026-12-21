@@ -216,6 +216,10 @@ body.sheet .steps,body.sheet .adminBtn{display:none}body.sheet main{position:sta
 body.sheet .hero-res{flex-direction:column}body.sheet .badge .nm{font-size:3rem}
 body.sheet .sw8,body.sheet .sw4,body.sheet .prods{grid-template-columns:repeat(2,1fr)}body.sheet .prods{grid-template-columns:1fr}body.sheet .cols{flex-direction:column}body.sheet .outfits{grid-template-columns:1fr}body.sheet .match{flex-direction:column}
 
+.logo.wide{width:auto;height:auto;display:flex;border-radius:0;overflow:visible}.logo.wide img{width:auto;height:3.6rem;max-width:18rem;object-fit:contain}
+.core .logo.wideCore img{object-fit:contain;padding:10%}.logoPrev img{object-fit:contain}
+.prev .logo.wide img{height:2.6rem}
+
 </style></head><body>
 <div id="rotate"><div style="font-size:4rem">⟳</div>태블릿을 가로로 돌려 주세요</div>
 
@@ -372,7 +376,7 @@ body.sheet .sw8,body.sheet .sw4,body.sheet .prods{grid-template-columns:repeat(2
   <h3>로고 편집</h3>
   <canvas class="edCv" id="edCv" width="320" height="320"></canvas>
   <label class="f">확대 · 축소</label><input class="rng" id="edZoom" type="range" min="1" max="4" step="0.01" value="1">
-  <label class="f">모양</label><div class="seg" id="edShape"><button type="button" data-s="ci" class="on">원형</button><button type="button" data-s="rd">둥근 사각</button><button type="button" data-s="sq">사각</button></div>
+  <label class="f">모양</label><div class="seg" id="edShape"><button type="button" data-s="ci" class="on">원형</button><button type="button" data-s="rd">둥근 사각</button><button type="button" data-s="sq">사각</button><button type="button" data-s="wide">가로형 원본</button></div>
   <p class="fine" style="margin:0">사진을 끌어서 위치를 맞추고, 슬라이더로 크기를 조절하세요.</p>
   <div class="acts"><button class="btn" id="edCancel" type="button">취소</button><button class="btn primary" id="edOk" type="button">적용</button></div>
 </div></div>
@@ -2916,7 +2920,7 @@ function drawSampleFace(cv,idx){
 /* ===== CONFIG / BACKEND ===== */
 const SB_URL=(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('sb'))||'https://qmqievnkwzxqnzpztvqy.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtcWlldm5rd3p4cW56cHp0dnF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI5Nzg0MDQsImV4cCI6MjEwODU1NDQwNH0.qjTFzRIy6BeObXU1vn__gs3ucQ3OEB6bur3lv_nt_Bg';
-const DEF={brand:'VIVID STUDIO',tagline:'AI 퍼스널컬러 진단',hero1:'내 색을',hero2:'가장 선명하게',heroSub:'사진 한 장으로 12가지 타입 중 나의 퍼스널컬러를 찾아요',logo:'',logo_shape:'ci',sponsor:'',date_from:'2026-12-30',date_to:'2027-01-16',hour_from:9,hour_to:21,use_ai:true};
+const DEF={brand:'VIVID STUDIO',tagline:'AI 퍼스널컬러 진단',hero1:'내 색을',hero2:'가장 선명하게',heroSub:'사진 한 장으로 12가지 타입 중 나의 퍼스널컬러를 찾아요',logo:'/logo.webp',logo_shape:'wide',sponsor:'',date_from:'2026-12-30',date_to:'2027-01-16',hour_from:9,hour_to:21,use_ai:true};
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let CFG={...DEF,...LS.get('vs_cfg',{})};
 const $=id=>document.getElementById(id);
@@ -2947,8 +2951,10 @@ function applySite(){
   document.title=br+' · 퍼스널컬러';
   $('tagline').textContent=CFG.tagline||DEF.tagline;
   $('hero1').textContent=CFG.hero1||DEF.hero1;$('hero2').textContent=CFG.hero2||DEF.hero2;$('heroSub').textContent=CFG.heroSub||DEF.heroSub;
-  const sh=CFG.logo?(CFG.logo_shape||'ci'):'rd';
-  ['hdLogo','coreLogo'].forEach(id=>{const e=$(id);e.className='logo '+(id==='coreLogo'?'ci':sh);e.innerHTML=logoInner()});
+  const sh=CFG.logo?(CFG.logo_shape||'ci'):'rd',wide=sh==='wide';
+  $('hdLogo').className='logo '+sh;$('hdLogo').innerHTML=logoInner();
+  $('coreLogo').className='logo ci'+(wide?' wideCore':'');$('coreLogo').innerHTML=logoInner();
+  $('brandName').style.display=wide?'none':'';
   const b=br.toUpperCase();
   $('mq').innerHTML=Array(10).fill(`<span>${esc(b)}</span><span>✦</span><span>AI PERSONAL COLOR</span><span>✦</span><span>12 TYPES</span><span>✦</span><span>DRAPING</span><span>✦</span>`).join('');
   if(S.screen==='s-form')renderConsents();
@@ -3340,7 +3346,7 @@ function adSite(){
    <div><label class="f">시작 시각 (시)</label><input class="t" type="number" min="0" max="23" id="aHf" value="${c.hour_from}"></div><div><label class="f">마지막 시각 (시)</label><input class="t" type="number" min="0" max="23" id="aHt" value="${c.hour_to}"></div></div></div>
    <div class="adCard"><h4>AI 서버 분석</h4><div style="display:flex;align-items:center;gap:1rem"><span class="sw1 ${c.use_ai!==false?'on':''}" id="aAI"></span><span style="font-weight:600;line-height:1.5">켜면 사진을 AI 분석 서버(Gemini)로 일시 전송해 정밀 분석해요. 서버 설정이 없거나 실패하면 자동으로 기기 내 분석으로 전환돼요.</span></div></div>
    <div style="display:flex;gap:.8rem;align-items:center"><button class="btn primary big" id="aSave" type="button">저장하기</button><span id="aMsg" style="font-weight:800"></span></div>`;
-  const showLogo=()=>{const h=adLogo.src?`<img alt="" src="${esc(adLogo.src)}">`:MARK;$('lgPrev').innerHTML=h;const pv=$('pvLogo');pv.className='logo '+(adLogo.src?adLogo.shape:'rd');pv.innerHTML=h;$('lgPrev').style.borderRadius=adLogo.shape==='ci'?'50%':adLogo.shape==='rd'?'1.1rem':'.4rem';$('lgEdit').style.display=adLogo.src?'':'none';$('lgDel').style.display=adLogo.src?'':'none'};
+  const showLogo=()=>{const h=adLogo.src?`<img alt="" src="${esc(adLogo.src)}">`:MARK;$('lgPrev').innerHTML=h;const pv=$('pvLogo');pv.className='logo '+(adLogo.src?adLogo.shape:'rd');pv.innerHTML=h;$('lgPrev').style.borderRadius=adLogo.shape==='ci'?'50%':adLogo.shape==='rd'?'1.1rem':'.4rem';$('lgPrev').style.width=adLogo.shape==='wide'?'12rem':'';$('lgPrev').style.borderRadius=adLogo.shape==='wide'?'1rem':$('lgPrev').style.borderRadius;$('lgEdit').style.display=adLogo.src?'':'none';$('lgDel').style.display=adLogo.src?'':'none'};
   showLogo();
   $('lgPick').onclick=()=>$('lgFile').click();
   $('lgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>openLogoEd(r.result,adLogo.shape,(u,sh)=>{adLogo={src:u,shape:sh};showLogo()});r.readAsDataURL(f);e.target.value=''};
@@ -3364,7 +3370,7 @@ function openLogoEd(src,shape,done){
   const cv=$('edCv'),g=cv.getContext('2d'),N=320;let img=new Image(),sc=1,ox=0,oy=0,base=1,sh=shape||'ci',drag=null;
   const draw=()=>{g.clearRect(0,0,N,N);g.fillStyle='#fff';g.fillRect(0,0,N,N);const w=img.width*base*sc,h=img.height*base*sc;g.drawImage(img,N/2-w/2+ox,N/2-h/2+oy,w,h)};
   const clampP=()=>{const w=img.width*base*sc,h=img.height*base*sc;ox=Math.max(-(w-N)/2,Math.min((w-N)/2,ox));oy=Math.max(-(h-N)/2,Math.min((h-N)/2,oy))};
-  const setShape=v=>{sh=v;cv.className='edCv '+(v==='ci'?'circle':'');cv.style.borderRadius=v==='ci'?'50%':v==='rd'?'24px':'6px';document.querySelectorAll('#edShape button').forEach(b=>b.classList.toggle('on',b.dataset.s===v))};
+  const setShape=v=>{sh=v;cv.className='edCv '+(v==='ci'?'circle':'');cv.style.borderRadius=v==='ci'?'50%':v==='rd'?'24px':'6px';$('edZoom').disabled=v==='wide';cv.style.opacity=v==='wide'?.45:1;document.querySelectorAll('#edShape button').forEach(b=>b.classList.toggle('on',b.dataset.s===v))};
   img.onload=()=>{base=Math.max(N/img.width,N/img.height);sc=1;ox=oy=0;$('edZoom').value=1;draw();setShape(sh);$('ovLogo').classList.add('on')};
   img.src=src;
   $('edZoom').oninput=e=>{sc=+e.target.value;clampP();draw()};
@@ -3374,7 +3380,7 @@ function openLogoEd(src,shape,done){
   cv.onpointermove=e=>{if(!drag)return;const q=pt(e);ox+=q[0]-drag[0];oy+=q[1]-drag[1];drag=q;clampP();draw()};
   cv.onpointerup=cv.onpointercancel=()=>drag=null;
   $('edCancel').onclick=()=>$('ovLogo').classList.remove('on');
-  $('edOk').onclick=()=>{const o=document.createElement('canvas');o.width=o.height=256;const x=o.getContext('2d');const k=256/N;const w=img.width*base*sc*k,h=img.height*base*sc*k;x.drawImage(img,128-w/2+ox*k,128-h/2+oy*k,w,h);
+  $('edOk').onclick=()=>{if(sh==='wide'){const o=document.createElement('canvas'),k=Math.min(1,640/img.width);o.width=Math.round(img.width*k);o.height=Math.round(img.height*k);o.getContext('2d').drawImage(img,0,0,o.width,o.height);let u=o.toDataURL('image/webp',.9);if(!u.startsWith('data:image/webp'))u=o.toDataURL('image/png');$('ovLogo').classList.remove('on');done(u,'wide');return}const o=document.createElement('canvas');o.width=o.height=256;const x=o.getContext('2d');const k=256/N;const w=img.width*base*sc*k,h=img.height*base*sc*k;x.drawImage(img,128-w/2+ox*k,128-h/2+oy*k,w,h);
     let u=o.toDataURL('image/webp',.88);if(!u.startsWith('data:image/webp'))u=o.toDataURL('image/jpeg',.88);$('ovLogo').classList.remove('on');done(u,sh)};
 }
 async function adLoad(){
