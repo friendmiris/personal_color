@@ -225,6 +225,10 @@ body.sheet .sw8,body.sheet .sw4,body.sheet .prods{grid-template-columns:repeat(2
 .doneChips{display:flex;flex-wrap:wrap;gap:.45rem}.doneChips span{white-space:nowrap;padding:.35rem .9rem;border-radius:999px;background:var(--lav);font-weight:700;font-size:1.02rem}
 .doneNote{font-size:.95rem;line-height:1.7;color:var(--ink2);font-weight:600}
 #s-done .card{max-width:40rem!important;width:100%}
+a.outfit,a.pal .p,.pal a.p{text-decoration:none;color:inherit;cursor:pointer}
+a.outfit u,.pal a.p u,.prod u{text-decoration:none;font-size:.72rem;font-weight:800;color:var(--pk2,#c2578a);margin-left:auto}
+a.outfit u{margin:.2rem 0 0}
+a.outfit:active,.pal a.p:active{transform:scale(.98)}
 
 </style></head><body>
 <div id="rotate"><div style="font-size:4rem">⟳</div>태블릿을 가로로 돌려 주세요</div>
@@ -261,7 +265,7 @@ body.sheet .sw8,body.sheet .sw4,body.sheet .prods{grid-template-columns:repeat(2
       <div class="r card">
         <div class="row">
           <div class="fld"><label class="f">이름</label><input class="t" id="fName" maxlength="20" autocomplete="off" placeholder="홍길동"></div>
-          <div class="fld"><label class="f">생년월일</label><input class="t" id="fBirth" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="1998-03-14"></div>
+          <div class="fld"><label class="f">생년월일</label><input class="t" id="fBirth" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="1998-08-15"></div>
         </div>
         <div class="fld"><label class="f">연락처</label><input class="t" id="fPhone" inputmode="tel" maxlength="13" autocomplete="off" placeholder="010-0000-0000"></div>
         <div class="fld"><label class="f">관심분야 <span style="opacity:.5;font-weight:600">(복수 선택)</span></label><div class="chips" id="fInt"></div></div>
@@ -3015,10 +3019,8 @@ $('fInt').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;b.classList
 $('fBirth').oninput=e=>{let d=e.target.value.replace(/\D/g,'').slice(0,8);e.target.value=d.length>6?`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6)}`:d.length>4?`${d.slice(0,4)}-${d.slice(4)}`:d};
 $('fPhone').oninput=e=>{let d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.length>7?(d.length>10?`${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}`:`${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}`):d.length>3?`${d.slice(0,3)}-${d.slice(3)}`:d};
 function consentDefs(){return [
- {id:'c1',title:'개인정보 수집·이용 동의 (필수)',sum:'이름·생년월일·연락처·관심분야·진단 결과를 진단 및 안내 목적으로 수집하며, 6개월 보관 후 파기해요.',
-  body:`<b>수집 항목</b> 이름, 생년월일, 연락처, 관심분야, 퍼스널컬러 진단 결과<br><b>이용 목적</b> 퍼스널컬러 진단 제공, 드레이핑 진단 신청 접수 및 안내<br><b>보유 기간</b> 수집일로부터 6개월 후 파기<br>동의를 거부할 수 있으나, 거부 시 진단 참여가 제한돼요. 얼굴 사진은 저장하지 않아요.`},
- {id:'c2',title:`${spn()}에 정보 제공 동의 (필수)`,sum:`본 프로그램은 ${spn()}의 후원으로 운영돼요. AI 진단 이용은 드레이핑 진단 신청 동의를 포함해요.`,
-  body:`<b>제공받는 자</b> ${esc(spn())}<br><b>제공 항목</b> 이름, 연락처, 관심분야, 진단 결과(드레이핑 신청 시 희망 일정 포함)<br><b>이용 목적</b> 드레이핑 진단 및 퍼스널 브랜딩 컨설팅 사전 체험 안내<br><b>보유 기간</b> 제공일로부터 6개월<br>동의를 거부할 수 있으나, 거부 시 진단 참여가 제한돼요.`}
+ {id:'c1',title:'개인정보 수집·이용 동의 (필수)',sum:'이름·생년월일·연락처·관심분야·진단 결과를 진단 및 안내 목적으로 수집하며, 3개월 보관 후 파기해요.',
+  body:`<b>수집 항목</b> 이름, 생년월일, 연락처, 관심분야, 퍼스널컬러 진단 결과<br><b>이용 목적</b> 퍼스널컬러 진단 제공, 드레이핑 진단 신청 접수 및 안내<br><b>보유 기간</b> 수집일로부터 3개월 후 파기<br>동의를 거부할 수 있으나, 거부 시 진단 참여가 제한돼요. 얼굴 사진은 저장하지 않아요.`}
 ];}
 function renderConsents(){
   $('consents').innerHTML=consentDefs().map(c=>`<div class="consent" data-c="${c.id}"><div class="hd"><div class="cbox ${S.consent[c.id]?'on':''}"></div><span>${c.title}</span></div><div class="more">${c.sum} <a data-open="${c.id}">자세히 보기</a></div><div class="body" id="cb-${c.id}">${c.body}</div></div>`).join('');
@@ -3031,10 +3033,10 @@ $('fNext').onclick=()=>{
   const n=$('fName').value.trim(),b=$('fBirth').value,p=$('fPhone').value.replace(/\D/g,'');
   const err=m=>{$('fErr').textContent=m};
   if(!n)return err('이름을 입력해 주세요');
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(b)||+b.slice(5,7)<1||+b.slice(5,7)>12||+b.slice(8)<1||+b.slice(8)>31)return err('생년월일을 8자리로 입력해 주세요 (예: 1998-03-14)');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(b)||+b.slice(5,7)<1||+b.slice(5,7)>12||+b.slice(8)<1||+b.slice(8)>31)return err('생년월일을 8자리로 입력해 주세요 (예: 1998-08-15)');
   if(p.length<10)return err('연락처를 정확히 입력해 주세요');
   if(!S.profile.interests.length)return err('관심분야를 하나 이상 선택해 주세요');
-  if(!S.consent.c1||!S.consent.c2)return err('필수 동의 항목에 모두 체크해 주세요');
+  if(!S.consent.c1)return err('필수 동의 항목에 모두 체크해 주세요');
   err('');Object.assign(S.profile,{name:n,birth:b,phone:$('fPhone').value});go('s-guide');
 };
 
@@ -3175,8 +3177,9 @@ function reportHTML(r){
   <div class="sec"><h3>피해야 할 컬러 <small>얼굴빛이 칙칙해 보일 수 있어요</small></h3><div class="sw4">${swHTML(t.worst,'x')}</div></div>`;
 }
 const BEAUTY_TIP={'봄':'립은 투명하게 발색되는 글로시 질감, 아이는 골드·피치 계열로 화사하게 연출해요.','여름':'립은 촉촉한 로즈 계열, 아이는 소프트 펄로 부드럽게 마무리해요.','가을':'립은 매트·새틴 질감의 브라운 베이스, 아이는 음영 위주로 깊이 있게 표현해요.','겨울':'립은 선명한 단색 발색으로 포인트를 주고, 아이는 깔끔한 라인과 스모키로 완성해요.'};
-const pal=a=>a.map(c=>`<div class="p"><i style="background:${c.hex}"></i><span>${c.name}<small>${c.hex.toUpperCase()}</small></span></div>`).join('');
+const pal=a=>a.map(c=>`<a class="p" target="_blank" rel="noopener" href="${zz('헤어 염색 '+c.name.replace(/[A-Za-z]/g,'').trim())}"><i style="background:${c.hex}"></i><span>${c.name}<small>${c.hex.toUpperCase()}</small></span><u>찾아보기 ›</u></a>`).join('');
 const shopQ=(b,n)=>'https://search.naver.com/search.naver?where=shop&query='+encodeURIComponent(b+' '+n);
+const zz=q=>'https://zigzag.kr/search?keyword='+encodeURIComponent(q);
 const imgQ=(b,n)=>'https://search.naver.com/search.naver?where=image&query='+encodeURIComponent(b+' '+n);
 function prodCard(kind,x){const [br,nm,hex]=x;const inner=`<i style="background:${hex}"></i><div><b>${kind}</b><span>${esc(nm)}</span><small>${esc(br)}</small></div>${SHEET?'<u>검색 ›</u>':''}`;
   return SHEET?`<a class="prod" target="_blank" rel="noopener" href="${shopQ(br,nm)}">${inner}</a>`:`<div class="prod">${inner}</div>`}
@@ -3193,9 +3196,9 @@ function styleHTML(r){
   const items=[[b[0],CLOTHES[0]],[b[2],CLOTHES[1]],[b[1],CLOTHES[2]],[b[3],CLOTHES[3]]];
   return `<div class="cols"><div><h3 style="font-family:'Gowun Batang',serif;font-size:1.5rem;font-weight:700;margin-bottom:.9rem">의류 가이드</h3><div class="kv"><div><b>어울리는 패턴</b>${st.pattern}</div><div><b>어울리는 소재</b>${st.fabric}</div><div><b>피하면 좋은 것</b>${st.avoid}</div><div><b>기본 색 (베이스)</b>${n.map(c=>`<span class="dot" style="background:${c.hex}"></span>${c.name}`).join(' &nbsp; ')}</div></div></div>
   <div><h3 style="font-family:'Gowun Batang',serif;font-size:1.5rem;font-weight:700;margin-bottom:.9rem">헤어 컬러</h3><div class="pal">${pal(t.hair)}</div></div></div>
-  <div class="sec"><h3>코디 조합 <small>베스트 컬러로 만든 예시</small></h3><div class="outfits">${combos.map(c=>`<div class="outfit">${outfitSVG(c[1].hex,c[2].hex,c[3].hex)}<b>${c[0]}</b><small>${c[1].name} · ${c[2].name} · ${c[3].name}</small></div>`).join('')}</div></div>
-  <div class="sec"><h3>이런 옷을 골라보세요 <small>실제 판매 상품 · 컬러는 아래 색상을 참고</small></h3><div class="prods">${items.map(([c,x])=>{const inner=`<i style="background:${c.hex}"></i><div><b>${x.kind}</b><span>${x.brand} ${x.name}</span><small>추천 컬러 · ${c.name}</small></div>${SHEET?'<u>사진 보기 ›</u>':''}`;return SHEET?`<a class="prod" target="_blank" rel="noopener" href="${imgQ(x.brand,x.name+' '+c.name.replace(/[A-Za-z]/g,''))}">${inner}</a>`:`<div class="prod">${inner}</div>`}).join('')}</div>
-  <p class="fine">· 상품 사진은 판매처에 저작권이 있어 화면에 직접 싣지 않아요. 휴대폰 결과지(QR)에서 '사진 보기'를 누르면 실제 상품 사진을 바로 검색해요.<br>· 해당 컬러가 판매 중인지는 시즌별 재고에 따라 달라요. 없으면 비슷한 톤의 색을 골라 주세요.</p></div>`;
+  <div class="sec"><h3>코디 조합 <small>베스트 컬러로 만든 예시</small></h3><div class="outfits">${combos.map(c=>`<a class="outfit" target="_blank" rel="noopener" href="${zz(c[1].name.replace(/[A-Za-z]/g,'').trim()+' '+c[4].kind)}">${outfitSVG(c[1].hex,c[2].hex,c[3].hex)}<b>${c[0]}</b><small>${c[1].name} · ${c[2].name} · ${c[3].name}</small><u>지그재그에서 찾기 ›</u></a>`).join('')}</div></div>
+  <div class="sec"><h3>이런 옷을 골라보세요 <small>실제 판매 상품 · 컬러는 아래 색상을 참고</small></h3><div class="prods">${items.map(([c,x])=>{const inner=`<i style="background:${c.hex}"></i><div><b>${x.kind}</b><span>${x.brand} ${x.name}</span><small>추천 컬러 · ${c.name}</small></div><u>사진 보기 ›</u>`;return `<a class="prod" target="_blank" rel="noopener" href="${imgQ(x.brand,x.name+' '+c.name.replace(/[A-Za-z]/g,''))}">${inner}</a>`}).join('')}</div>
+  <p class="fine">· 코디 그림은 컬러 조합을 보여주는 일러스트 예시예요. 카드를 누르면 지그재그·네이버에서 실제 상품 사진을 검색해요.<br>· 해당 컬러가 판매 중인지는 시즌별 재고에 따라 달라요. 없으면 비슷한 톤의 색을 골라 주세요.</p></div>`;
 }
 
 /* drape */
@@ -3249,7 +3252,7 @@ $('rBook').onclick=()=>go('s-consent');
 
 /* ===== DRAPING BOOKING ===== */
 function renderProg(){
-  $('progTxt').innerHTML=`AI 진단 다음 단계로, 실제 컬러 천을 얼굴 아래에 대어 확인하는 <b>드레이핑 진단</b>을 무료로 받아볼 수 있어요.<br><br>본 프로그램은 <b>${esc(spn())}</b>의 후원으로 운영되며, 후원사의 퍼스널 브랜딩 컨설팅 사전 체험과 연결돼요. 컨설팅이 장기 프로젝트로 진행되는 만큼, <b>3개월 이내 다른 지역으로 이동할 계획이 없는 분</b>께 신청을 받고 있어요.<br><br>신청 정보는 ${esc(spn())}에 제공되며, 선택한 일정은 참여 인원 확인용이에요.`;
+  $('progTxt').innerHTML=`AI 진단 다음 단계로, 실제 컬러 천을 얼굴 아래에 대어 확인하는 <b>드레이핑 진단</b>을 무료로 받아볼 수 있어요.<br><br>본 프로그램은 <b>${esc(spn())}</b>의 후원으로 운영되며, 후원사의 퍼스널 브랜딩 컨설팅 사전 체험과 연결돼요. 컨설팅이 장기 프로젝트로 진행되는 만큼, <b>3개월 이내 다른 지역으로 이동할 계획이 없는 분</b>께 신청을 받고 있어요.<br><br>선택한 일정은 참여 인원 확인용이에요.`;
   $('cProg').classList.remove('on');$('progNext').disabled=true;
 }
 $('progHd').onclick=()=>{S.progOK=!S.progOK;$('cProg').classList.toggle('on',S.progOK);$('progNext').disabled=!S.progOK};
