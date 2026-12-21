@@ -9,7 +9,7 @@
 :root{--ink:#3B2F3E;--ink2:#85768a;--paper:#FFF8F6;--pink:#FFD3E2;--pink2:#FFB3CF;--lav:#E3D8FF;--lav2:#C7B5FF;--mint:#CFF3E4;--peach:#FFE3D0;--butter:#FFF1BA;--sky:#D6EBFF;
  --bd:1.5px solid rgba(124,92,140,.16);--r:26px;--sh:0 14px 40px rgba(188,140,190,.22);--sh2:0 6px 18px rgba(188,140,190,.2);--grad:linear-gradient(135deg,#FFC6DC 0%,#DCCBFF 100%)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{font-size:clamp(14px,calc(1.15vmin + 6px),19px)}
+html{font-size:clamp(9.5px,calc(1.15vmin + 6px),19px)}
 body{font-family:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:var(--paper);color:var(--ink);height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;word-break:keep-all;-webkit-user-select:none;user-select:none;letter-spacing:-.01em}
 input,textarea{-webkit-user-select:text;user-select:text;font-family:inherit}
 button{font-family:inherit;color:inherit}.hide{display:none!important}
@@ -257,6 +257,11 @@ body.editing .screen *{user-select:text}
 #edBar .edC{display:flex;align-items:center;gap:.3rem}#edBar input[type=color]{width:1.5rem;height:1.5rem;border:0;padding:0;background:none}
 #edBar .pri{background:var(--grad);color:#3B2F3E}#edMsg{font-size:.75rem;opacity:.85;min-width:3rem}
 .edCard{background:linear-gradient(135deg,#FCE4EE,#E9E1FB)!important}
+@media (max-height:520px){
+  .screen{padding:.9rem 1.4rem}
+  #s-home .mq,#mq{display:none}
+  .hero{font-size:clamp(2.4rem,9vmin,4rem)}
+}
 
 </style></head><body>
 <div id="rotate"><div style="font-size:4rem">⟳</div>태블릿을 가로로 돌려 주세요</div>
