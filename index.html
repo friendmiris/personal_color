@@ -2960,11 +2960,19 @@ function drawSampleFace(cv,o){
   const R=(x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(W*x,H*y,W*w,H*h,Math.min(W*w,H*h)*r);g.fill()};
   const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return 'rgb('+A.map((v,k)=>Math.round(v+(B[k]-v)*t)).join(',')+')'};
   g.fillStyle='#e8e4de';g.fillRect(0,0,W,H);g.fillStyle='#d9d4cc';g.fillRect(0,H*.78,W,H*.22);
+  const hl=mix(hair,'#ffffff',.22),sh=mix(hair,'#000000',.25);
+  const wavy=(cx,y0,y1,w,amp,fr,ph,c)=>{g.fillStyle=c;g.beginPath();const n=40,f=k=>Math.min(k>n-10?1-.85*Math.pow((k-(n-10))/10,2):1,.25+.75*Math.min(1,k/8));
+    for(let k=0;k<=n;k++){const y=y0+(y1-y0)*k/n,x=cx+amp*Math.sin(k/n*fr+ph)-w/2*f(k);k?g.lineTo(W*x,H*y):g.moveTo(W*x,H*y)}
+    for(let k=n;k>=0;k--){const y=y0+(y1-y0)*k/n,x=cx+amp*Math.sin(k/n*fr+ph)+w/2*f(k);g.lineTo(W*x,H*y)}g.closePath();g.fill()};
+  const stroke=(pts,c,lw)=>{g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';g.beginPath();pts.forEach((p,i)=>i?g.lineTo(W*p[0],H*p[1]):g.moveTo(W*p[0],H*p[1]));g.stroke()};
   // back hair
   const back={long:()=>{E(.5,.40,.19,.33,hair);R(.30,.36,.40,.54,.28,hair)},bangs:()=>{E(.5,.40,.19,.33,hair);R(.30,.36,.40,.54,.28,hair)},
-    wave:()=>{E(.5,.40,.19,.33,hair);R(.31,.36,.38,.5,.28,hair);[.52,.64,.76].forEach(y=>{E(.305,y,.032,.045,hair);E(.695,y,.032,.045,hair)})},
+    wave:()=>{E(.5,.40,.19,.33,hair);wavy(.325,.40,.92,.10,.02,15,0,hair);wavy(.675,.40,.92,.10,.02,15,Math.PI,hair)},
     bob:()=>{E(.5,.40,.19,.33,hair);R(.31,.30,.38,.40,.30,hair)},short:()=>E(.5,.38,.18,.31,hair),
-    pony:()=>{E(.5,.38,.18,.31,hair);g.save();g.translate(W*.72,H*.46);g.rotate(.25);E(0,0,.035,.17,hair);g.restore()},
+    pony:()=>{E(.5,.38,.18,.31,hair);
+      // ponytail: tapered ribbon from the crown swinging out and down behind the shoulder
+      g.fillStyle=hair;g.beginPath();g.moveTo(W*.60,H*.10);g.bezierCurveTo(W*.80,H*.05,W*.84,H*.40,W*.72,H*.70);g.bezierCurveTo(W*.70,H*.78,W*.675,H*.80,W*.665,H*.74);g.bezierCurveTo(W*.69,H*.52,W*.66,H*.30,W*.57,H*.16);g.closePath();g.fill();
+      stroke([[.66,.14],[.76,.26],[.75,.50],[.70,.70]],hl,3);stroke([[.64,.16],[.71,.30],[.70,.52]],sh,2)},
     bun:()=>{E(.5,.38,.18,.31,hair);E(.5,.075,.05,.062,hair)},
     crop:()=>E(.5,.38,.17,.30,hair),twoblock:()=>E(.5,.38,.17,.30,mix(hair,skin,.5)),part:()=>E(.5,.38,.175,.305,hair),dandy:()=>E(.5,.38,.175,.305,hair),
     leaf:()=>{E(.5,.40,.185,.31,hair);R(.318,.34,.364,.28,.3,hair)},perm:()=>E(.5,.38,.18,.30,hair),buzz:()=>E(.5,.38,.165,.295,mix(hair,skin,.62))};
@@ -2974,7 +2982,8 @@ function drawSampleFace(cv,o){
   E(.5,1.02,male?.40:.34,.2,male?'#4d5566':'#e9b9c6');
   if(!male){g.fillStyle=skin;g.beginPath();g.moveTo(W*.43,H*.80);g.quadraticCurveTo(W*.5,H*.90,W*.57,H*.80);g.fill()}
   // long hair falling forward over shoulders
-  if(['long','bangs','wave'].includes(st)){R(.305,.40,.052,.50,.5,hair);R(.643,.40,.052,.50,.5,hair)}
+  if(['long','bangs'].includes(st)){R(.305,.40,.052,.50,.5,hair);R(.643,.40,.052,.50,.5,hair)}
+  if(st==='wave'){wavy(.335,.40,.90,.058,.018,15,0,hair);wavy(.665,.40,.90,.058,.018,15,Math.PI,hair);stroke([[.325,.5],[.34,.62],[.325,.78]],hl,2.5);stroke([[.675,.5],[.66,.62],[.675,.78]],hl,2.5)}
   if(st==='bob'){R(.31,.36,.05,.32,.5,hair);R(.64,.36,.05,.32,.5,hair)}
   // face
   E(.5,.44,male?.163:.155,.28,skin);
@@ -2982,10 +2991,10 @@ function drawSampleFace(cv,o){
   E(.337,.45,.012,.03,skin);E(.663,.45,.012,.03,skin);
   // front hair
   const cap=(rx=.17,ry=.075,y=.17)=>E(.5,y,rx,ry,hair);
-  const front={long:()=>{cap();g.fillStyle=hair;g.beginPath();g.ellipse(W*.43,H*.22,W*.09,H*.07,-.5,0,Math.PI*2);g.fill()},
-    bangs:()=>{cap(.17,.08,.17);E(.5,.235,.155,.065,hair)},wave:()=>{cap();g.fillStyle=hair;g.beginPath();g.ellipse(W*.57,H*.22,W*.09,H*.07,.5,0,Math.PI*2);g.fill()},
+  const front={long:()=>{cap();stroke([[.42,.12],[.5,.10],[.58,.12]],hl,2.5);g.fillStyle=hair;g.beginPath();g.ellipse(W*.43,H*.22,W*.09,H*.07,-.5,0,Math.PI*2);g.fill()},
+    bangs:()=>{cap(.17,.08,.17);E(.5,.235,.155,.065,hair)},wave:()=>{cap(.175,.08,.17);g.fillStyle=hair;g.beginPath();g.moveTo(W*.5,H*.10);g.bezierCurveTo(W*.40,H*.14,W*.35,H*.26,W*.335,H*.40);g.lineTo(W*.36,H*.40);g.bezierCurveTo(W*.40,H*.27,W*.45,H*.2,W*.5,H*.19);g.bezierCurveTo(W*.55,H*.2,W*.60,H*.27,W*.64,H*.40);g.lineTo(W*.665,H*.40);g.bezierCurveTo(W*.65,H*.26,W*.60,H*.14,W*.5,H*.10);g.fill();stroke([[.43,.15],[.40,.23],[.38,.33]],hl,2.5);stroke([[.57,.15],[.60,.23],[.62,.33]],hl,2.5)},
     bob:()=>{cap(.17,.08,.17);E(.5,.225,.15,.05,hair)},short:()=>{cap(.17,.08,.17);g.fillStyle=hair;g.beginPath();g.ellipse(W*.42,H*.23,W*.085,H*.05,-.4,0,Math.PI*2);g.fill()},
-    pony:()=>cap(.165,.07,.175),bun:()=>cap(.165,.07,.175),
+    pony:()=>{cap(.165,.07,.175);E(.5,.205,.14,.04,hair);stroke([[.40,.13],[.5,.10],[.60,.13]],hl,2.5);g.fillStyle='#F4A6C4';g.beginPath();g.ellipse(W*.625,H*.125,W*.022,H*.03,-.6,0,Math.PI*2);g.fill()},bun:()=>cap(.165,.07,.175),
     crop:()=>{cap(.17,.085,.17);E(.5,.215,.15,.04,hair)},twoblock:()=>{E(.5,.15,.145,.09,hair)},
     part:()=>{cap(.175,.09,.165);g.strokeStyle=skin;g.lineWidth=H*.007;g.beginPath();g.moveTo(W*.455,H*.10);g.quadraticCurveTo(W*.47,H*.17,W*.43,H*.24);g.stroke()},
     dandy:()=>{E(.5,.14,.178,.095,hair);E(.5,.2,.15,.045,hair)},leaf:()=>{cap(.175,.085,.165);E(.43,.23,.07,.045,hair);E(.57,.23,.07,.045,hair)},
