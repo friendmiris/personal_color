@@ -1,4 +1,4 @@
-# VIVID STUDIO 퍼스널컬러
+# BIBIDI STUDIO 퍼스널컬러
 
 배포 (GitHub -> Vercel)
 1. index.html, api/analyze.js 를 저장소 루트에 올리기

@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>VIVID STUDIO · 퍼스널컬러</title>
+<title>BIBIDI STUDIO · 퍼스널컬러</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Gowun+Batang:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
@@ -234,7 +234,7 @@ a.outfit:active,.pal a.p:active{transform:scale(.98)}
 <div id="rotate"><div style="font-size:4rem">⟳</div>태블릿을 가로로 돌려 주세요</div>
 
 <header>
-  <div class="brand"><div class="logo" id="hdLogo"></div><span id="brandName">VIVID STUDIO</span></div>
+  <div class="brand"><div class="logo" id="hdLogo"></div><span id="brandName">BIBIDI STUDIO</span></div>
   <div class="steps" id="steps"></div>
   <button class="adminBtn" id="adminBtn" type="button">ADMIN</button>
 </header>
@@ -2930,7 +2930,7 @@ function drawSampleFace(cv,idx){
 /* ===== CONFIG / BACKEND ===== */
 const SB_URL=(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('sb'))||'https://qmqievnkwzxqnzpztvqy.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtcWlldm5rd3p4cW56cHp0dnF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI5Nzg0MDQsImV4cCI6MjEwODU1NDQwNH0.qjTFzRIy6BeObXU1vn__gs3ucQ3OEB6bur3lv_nt_Bg';
-const DEF={brand:'VIVID STUDIO',tagline:'AI 퍼스널컬러 진단',hero1:'내 색을',hero2:'가장 선명하게',heroSub:'사진 한 장으로 12가지 타입 중 나의 퍼스널컬러를 찾아요',logo:'/logo.webp',logo_shape:'wide',sponsor:'',date_from:'2026-12-30',date_to:'2027-01-16',hour_from:9,hour_to:21,use_ai:true};
+const DEF={brand:'BIBIDI STUDIO',tagline:'AI 퍼스널컬러 진단',hero1:'내 색을',hero2:'가장 선명하게',heroSub:'사진 한 장으로 12가지 타입 중 나의 퍼스널컬러를 찾아요',logo:'/logo.webp',logo_shape:'wide',sponsor:'',date_from:'2026-12-30',date_to:'2027-01-16',hour_from:9,hour_to:21,use_ai:true};
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let CFG={...DEF,...LS.get('vs_cfg',{})};
 const $=id=>document.getElementById(id);
