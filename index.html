@@ -3495,17 +3495,18 @@ function renderProg(){
 $('progHd').onclick=()=>{S.progOK=!S.progOK;$('cProg').classList.toggle('on',S.progOK);$('progNext').disabled=!S.progOK};
 $('progNext').onclick=()=>go('s-book');
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const rng=()=>{const n=new Date(),f=new Date(n.getFullYear(),n.getMonth(),n.getDate());return {from:f,to:new Date(n.getFullYear(),n.getMonth()+2,0)}};
 const DOW=['일','월','화','수','목','금','토'];
 const fmtH=h=>{h=+h;return h===12?'오후 12시':h<12?`오전 ${h}시`:`오후 ${h-12}시`};
 function initBook(){
   S.bDates=new Set();S.bTimes=new Set();S.bOther=false;
-  const from=new Date(CFG.date_from+'T00:00:00');S.bMonth=new Date(from.getFullYear(),from.getMonth(),1);
+  const {from}=rng();S.bMonth=new Date(from.getFullYear(),from.getMonth(),1);
   $('bookNote').innerHTML='여러 날짜·시간을 골라도 좋아요. 선택한 일시는 <b>참여 인원 확인용</b>이며 확정이 아니에요. 확정 시 개별 연락드려요.';
   $('bErr').textContent='';$('otherBox').classList.add('hide');$('otherTime').value='';renderBook();
 }
 function renderBook(){renderCal();renderTimes();renderSum()}
 function renderCal(){
-  const from=new Date(CFG.date_from+'T00:00:00'),to=new Date(CFG.date_to+'T00:00:00');
+  const {from,to}=rng();
   const m=S.bMonth,first=m.getDay?new Date(m.getFullYear(),m.getMonth(),1).getDay():0,days=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
   let cells=DOW.map((d,i)=>`<div class="dw" style="${i===0?'color:#e0568b':''}">${d}</div>`).join('')+'<span></span>'.repeat(first);
   for(let d=1;d<=days;d++){const dt=new Date(m.getFullYear(),m.getMonth(),d),k=ymd(dt),ok=dt>=from&&dt<=to;
@@ -3589,7 +3590,7 @@ function adSite(){
    <div style="grid-column:span 2"><label class="f">큰 제목 아래 설명</label><input class="t" id="aHS" maxlength="60" value="${esc(c.heroSub)}"></div>
    <div><label class="f">후원사 이름 <span style="opacity:.5;font-weight:600">(동의문·안내에 표시)</span></label><input class="t" id="aSpn" maxlength="30" value="${esc(c.sponsor)}" placeholder="비워두면 '후원사'로 표시"></div></div></div>
    <div class="adCard"><h4>드레이핑 진단 일정</h4><div class="adGrid3">
-   <div><label class="f">시작일</label><input class="t" type="date" id="aDf" value="${c.date_from}"></div><div><label class="f">종료일</label><input class="t" type="date" id="aDt" value="${c.date_to}"></div><div></div>
+   <div style="grid-column:1/-1;font-weight:700;color:var(--ink2);font-size:.9rem">신청 가능한 날짜는 <b>오늘부터 다음 달 말일까지</b> 자동으로 열려요. 날짜가 지나면 알아서 바뀌어서 따로 수정하지 않아도 돼요.</div>
    <div><label class="f">시작 시각 (시)</label><input class="t" type="number" min="0" max="23" id="aHf" value="${c.hour_from}"></div><div><label class="f">마지막 시각 (시)</label><input class="t" type="number" min="0" max="23" id="aHt" value="${c.hour_to}"></div></div></div>
    <div class="adCard"><h4>AI 서버 분석</h4><div style="display:flex;align-items:center;gap:1rem"><span class="sw1 ${c.use_ai!==false?'on':''}" id="aAI"></span><span style="font-weight:600;line-height:1.5">켜면 사진을 AI 분석 서버(Gemini)로 일시 전송해 정밀 분석해요. 서버 설정이 없거나 실패하면 자동으로 기기 내 분석으로 전환돼요.</span></div></div>
    <div style="display:flex;gap:.8rem;align-items:center"><button class="btn primary big" id="aSave" type="button">저장하기</button><span id="aMsg" style="font-weight:800"></span></div>`;
@@ -3603,10 +3604,9 @@ function adSite(){
   $('aBrand').oninput=e=>{$('pvBrand').textContent=e.target.value||DEF.brand};
   $('aAI').onclick=e=>e.target.classList.toggle('on');
   $('aSave').onclick=async()=>{
-    const patch={brand:$('aBrand').value.trim()||DEF.brand,tagline:$('aTag').value.trim()||DEF.tagline,hero1:$('aH1').value.trim()||DEF.hero1,hero2:$('aH2').value.trim()||DEF.hero2,heroSub:$('aHS').value.trim()||DEF.heroSub,logo:adLogo.src,logo_shape:adLogo.shape,sponsor:$('aSpn').value.trim(),date_from:$('aDf').value,date_to:$('aDt').value,hour_from:+$('aHf').value,hour_to:+$('aHt').value,use_ai:$('aAI').classList.contains('on')};
+    const patch={brand:$('aBrand').value.trim()||DEF.brand,tagline:$('aTag').value.trim()||DEF.tagline,hero1:$('aH1').value.trim()||DEF.hero1,hero2:$('aH2').value.trim()||DEF.hero2,heroSub:$('aHS').value.trim()||DEF.heroSub,logo:adLogo.src,logo_shape:adLogo.shape,sponsor:$('aSpn').value.trim(),hour_from:+$('aHf').value,hour_to:+$('aHt').value,use_ai:$('aAI').classList.contains('on')};
     const m=$('aMsg');
-    if(!patch.date_from||!patch.date_to||patch.date_from>patch.date_to){m.style.color='#e0568b';m.textContent='날짜 범위를 확인해 주세요';return}
-    if(patch.hour_from>patch.hour_to){m.style.color='#e0568b';m.textContent='시각 범위를 확인해 주세요';return}
+        if(patch.hour_from>patch.hour_to){m.style.color='#e0568b';m.textContent='시각 범위를 확인해 주세요';return}
     $('aSave').disabled=true;m.style.color='';m.textContent='저장 중…';
     try{const nx=await rpc('vs_set_site',{pw:ADM,patch},20000);CFG={...DEF,...nx};LS.set('vs_cfg',CFG);m.style.color='#0a8f5b';m.textContent='저장했어요. 모든 기기에 곧 반영돼요';applySite()}
     catch(e){CFG={...CFG,...patch};LS.set('vs_cfg',CFG);m.style.color='#e0568b';m.textContent='서버 저장 실패 · 이 기기에만 적용됐어요';applySite()}
