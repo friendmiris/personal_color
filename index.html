@@ -245,6 +245,19 @@ a.outfit:active,.pal a.p:active{transform:scale(.98)}
 @keyframes okDraw{to{stroke-dashoffset:0}}
 @keyframes okTw{0%,100%{opacity:1;transform:rotate(0)}50%{opacity:.55;transform:rotate(8deg)}}
 
+body.editing .adminBtn{display:none}
+body.editing [contenteditable=true]{outline:1.5px dashed rgba(180,110,200,.75);outline-offset:3px;cursor:text;border-radius:4px}
+body.editing [contenteditable=true]:focus{outline:2px solid #c067d8;background:rgba(255,255,255,.55)}
+body.editing .screen *{user-select:text}
+#edBar{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:600;display:flex;align-items:center;gap:.5rem;background:#3B2F3E;color:#fff;padding:.55rem .8rem;border-radius:999px;box-shadow:0 10px 30px rgba(59,47,62,.35);font-size:.82rem;font-weight:700;white-space:nowrap}
+#edBar .edT small{display:block;font-weight:500;opacity:.65;font-size:.68rem}
+#edBar button,#edBar select,#edBar .edC{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:.4rem .8rem;font:inherit;cursor:pointer}
+#edBar select option{color:#222}
+#edBar .edG{display:flex;gap:.25rem;padding:0 .3rem;border-left:1px solid rgba(255,255,255,.25);border-right:1px solid rgba(255,255,255,.25)}
+#edBar .edC{display:flex;align-items:center;gap:.3rem}#edBar input[type=color]{width:1.5rem;height:1.5rem;border:0;padding:0;background:none}
+#edBar .pri{background:var(--grad);color:#3B2F3E}#edMsg{font-size:.75rem;opacity:.85;min-width:3rem}
+.edCard{background:linear-gradient(135deg,#FCE4EE,#E9E1FB)!important}
+
 </style></head><body>
 <div id="rotate"><div style="font-size:4rem">⟳</div>태블릿을 가로로 돌려 주세요</div>
 
@@ -3027,6 +3040,109 @@ function applySite(){
   const b=br.toUpperCase();
   $('mq').innerHTML=Array(10).fill(`<span>${esc(b)}</span><span>✦</span><span>AI PERSONAL COLOR</span><span>✦</span><span>12 TYPES</span><span>✦</span><span>DRAPING</span><span>✦</span>`).join('');
   if(S.screen==='s-form')renderConsents();
+  if(typeof applyTexts==='function')applyTexts();
+}
+
+
+/* ===== SCREEN TEXT EDITING (admin WYSIWYG) ===== */
+let EDIT=false,TAGS=[],edCur=null;
+const ED_CFG={tagline:'tagline',hero1:'hero1',hero2:'hero2',heroSub:'heroSub'};
+const ED_SKIP=new Set(['mq','flower','steps','hdLogo','coreLogo','adminBtn','brandName','liteTxt','count','cfT','cfB','pwErr','fErr','bErr','doneTxt','progTxt','selSum','calTitle','bookNote','aTxt','sampleCv']);
+const ED_INL=new Set(['B','I','BR','SPAN','SMALL','EM','STRONG','U']);
+const ED_SCREENS=[['s-home','홈'],['s-form','정보 입력'],['s-guide','촬영 안내'],['s-camera','촬영'],['s-consent','드레이핑 신청 안내'],['s-book','일정 선택'],['s-done','신청 완료']];
+function tagTexts(){
+  const seen={};
+  document.querySelectorAll('.screen').forEach(sec=>{
+    sec.querySelectorAll('*').forEach(el=>{
+      if(ED_SKIP.has(el.id)&&!ED_CFG[el.id])return;
+      if(['SCRIPT','STYLE','SVG','svg','CANVAS','VIDEO','INPUT','SELECT','TEXTAREA','PATH'].includes(el.tagName))return;
+      if(el.closest('svg,[data-tk]'))return;
+      if(el.closest('#consents,#cal,#times,#samples,#smBox,#fInt'))return;
+      if(ED_INL.has(el.tagName)&&el.parentElement&&el.parentElement!==sec&&!['BUTTON'].includes(el.parentElement.tagName)&&el.parentElement.textContent.trim()===el.textContent.trim()&&!ED_CFG[el.id])return;
+      const all=[...el.querySelectorAll('*')];if(all.some(x=>!ED_INL.has(x.tagName)))return;
+      if(el.querySelector('[id]'))return;
+      const tx=el.textContent.replace(/\s+/g,' ').trim();if(!/[가-힣A-Za-z0-9]/.test(tx))return;
+      let key=ED_CFG[el.id]?'cfg:'+el.id:sec.id+'|'+tx.slice(0,48);
+      seen[key]=(seen[key]||0)+1;if(seen[key]>1)key+='#'+seen[key];
+      el.dataset.tk=key;el._o=el.innerHTML;TAGS.push(el);
+    });
+  });
+}
+function cleanHTML(h){
+  const t=document.createElement('template');t.innerHTML=h;
+  const walk=n=>{[...n.childNodes].forEach(c=>{
+    if(c.nodeType===3)return;
+    if(c.nodeType!==1){c.remove();return}
+    walk(c);
+    if(!ED_INL.has(c.tagName)){c.replaceWith(...c.childNodes);return}
+    const st=c.getAttribute('style')||'';[...c.attributes].forEach(x=>c.removeAttribute(x.name));
+    const ok=st.split(';').map(s=>s.trim()).filter(s=>/^(color|font-size|font-weight)\s*:\s*[#\w\s().,%-]+$/i.test(s)).join(';');
+    if(ok&&c.tagName==='SPAN')c.setAttribute('style',ok);
+  })};
+  walk(t.content);return t.innerHTML;
+}
+const ED_ST=['font-size','color','font-weight'];
+function applyTexts(){
+  if(EDIT)return;
+  const tx=CFG.texts||{};
+  TAGS.forEach(el=>{
+    const k=el.dataset.tk;if(k.startsWith('cfg:'))return;
+    const o=tx[k];
+    if(o){el.innerHTML=cleanHTML(o.h);el.style.fontSize=o.fs||'';el.style.color=o.c||'';el.style.fontWeight=o.fw||'';el.style.webkitTextFillColor=o.c||''}
+    else if(el.style.cssText||el.innerHTML!==el._o){el.innerHTML=el._o;el.style.fontSize=el.style.color=el.style.fontWeight=el.style.webkitTextFillColor=''}
+  });
+}
+function edBar(){
+  let b=$('edBar');if(b)return b;
+  b=document.createElement('div');b.id='edBar';
+  b.innerHTML=`<div class="edT">화면 편집 중 <small>글씨를 눌러 바로 고쳐요</small></div>
+  <select id="edScr">${ED_SCREENS.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('')}</select>
+  <span class="edG"><button type="button" id="edMinus" title="글자 작게">A−</button><button type="button" id="edPlus" title="글자 크게">A＋</button><button type="button" id="edBold" title="굵게"><b>B</b></button><label class="edC" title="글자 색">색<input type="color" id="edColor" value="#3b2f3e"></label></span>
+  <button type="button" id="edReset">이 글씨 원래대로</button>
+  <button type="button" id="edSave" class="pri">저장</button><button type="button" id="edCancel">취소</button><span id="edMsg"></span>`;
+  document.body.appendChild(b);return b;
+}
+function edSetScreen(id){go(id);setTimeout(()=>{TAGS.forEach(el=>{el.contentEditable=el.closest('.screen.on')?'true':'false'})},30)}
+function startEdit(){
+  closeAdmin(false);EDIT=true;document.body.classList.add('editing');clearTimeout(idleT);
+  TAGS.forEach(el=>{const k=el.dataset.tk;if(k.startsWith('cfg:'))return;const o=(CFG.texts||{})[k];if(o){el.innerHTML=cleanHTML(o.h);el.style.fontSize=o.fs||'';el.style.color=o.c||'';el.style.fontWeight=o.fw||'';el.style.webkitTextFillColor=o.c||''}});
+  edBar();$('edScr').value='s-home';edSetScreen('s-home');
+}
+function endEdit(reopen){
+  EDIT=false;document.body.classList.remove('editing');TAGS.forEach(el=>el.removeAttribute('contenteditable'));
+  const b=$('edBar');if(b)b.remove();edCur=null;applySite();applyTexts();go('s-home');if(reopen)openAdmin();
+}
+document.addEventListener('focusin',e=>{if(EDIT&&e.target.dataset&&e.target.dataset.tk){edCur=e.target;const cs=getComputedStyle(edCur);$('edColor').value='#'+(cs.color.match(/\d+/g)||[59,47,62]).slice(0,3).map(v=>(+v).toString(16).padStart(2,'0')).join('')}});
+['click','keydown','keyup','mousedown'].forEach(t=>document.addEventListener(t,e=>{
+  if(!EDIT||e.target.closest('#edBar'))return;
+  if(t==='keydown'&&e.key==='Enter'&&e.target.dataset&&e.target.dataset.tk){e.preventDefault();document.execCommand('insertLineBreak');return}
+  if(t==='click'||(t==='keyup'&&e.key===' ')){e.preventDefault();e.stopPropagation()}
+  if(t==='keydown'&&e.key===' '&&e.target.tagName==='BUTTON'){e.preventDefault();document.execCommand('insertText',false,' ')}
+},true));
+document.addEventListener('click',e=>{
+  if(!EDIT)return;const t=e.target;if(!t.closest('#edBar'))return;
+  const id=t.id;
+  if(id==='edMinus'||id==='edPlus'){if(!edCur)return;const fs=parseFloat(getComputedStyle(edCur).fontSize);edCur.style.fontSize=Math.max(8,fs+(id==='edPlus'?2:-2))+'px';edCur.focus()}
+  if(id==='edBold'){if(!edCur)return;const w=+getComputedStyle(edCur).fontWeight;edCur.style.fontWeight=w>=700?'500':'800';edCur.focus()}
+  if(id==='edReset'){if(!edCur)return;edCur.innerHTML=edCur._o;edCur.style.fontSize=edCur.style.color=edCur.style.fontWeight=edCur.style.webkitTextFillColor=''}
+  if(id==='edCancel'){TAGS.forEach(el=>{if(el.dataset.tk.startsWith('cfg:'))return;el.innerHTML=el._o;el.style.cssText=''});endEdit(true)}
+  if(id==='edSave')edSave();
+});
+document.addEventListener('input',e=>{if(EDIT&&e.target.id==='edColor'&&edCur){edCur.style.color=e.target.value;edCur.style.webkitTextFillColor=e.target.value}});
+document.addEventListener('change',e=>{if(EDIT&&e.target.id==='edScr')edSetScreen(e.target.value)});
+async function edSave(){
+  const m=$('edMsg');m.textContent='저장 중…';
+  const tx={...(CFG.texts||{})},patch={};
+  TAGS.forEach(el=>{
+    const k=el.dataset.tk;
+    if(k.startsWith('cfg:')){const f=ED_CFG[el.id],v=el.textContent.replace(/\s+/g,' ').trim();if(v&&v!==CFG[f])patch[f]=v;return}
+    const h=cleanHTML(el.innerHTML),s=el.style;
+    const changed=h!==cleanHTML(el._o)||s.fontSize||s.color||s.fontWeight;
+    if(changed)tx[k]={h,fs:s.fontSize||'',c:s.color?(s.webkitTextFillColor&&s.webkitTextFillColor!=='initial'?s.color:s.color):'',fw:s.fontWeight||''};else delete tx[k];
+  });
+  patch.texts=tx;
+  try{const nx=await rpc('vs_set_site',{pw:ADM,patch},20000);CFG={...DEF,...nx};LS.set('vs_cfg',CFG);m.textContent='저장했어요';setTimeout(()=>endEdit(true),500)}
+  catch(err){m.textContent='저장 실패 · 다시 시도해 주세요'}
 }
 
 /* ===== STATE / NAV ===== */
@@ -3044,10 +3160,10 @@ function go(id){
   if(id!=='s-camera')stopCam();
   if(id==='s-form')renderConsents();
   if(id==='s-guide')renderPhotoConsent();
-  if(id==='s-camera')startCam();
+  if(id==='s-camera'&&!EDIT)startCam();
   if(id==='s-consent'){S.progOK=false;renderProg()}
   if(id==='s-book')initBook();
-  bump();
+  applyTexts();bump();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -3055,7 +3171,7 @@ function ask(title,body){return new Promise(res=>{$('cfT').textContent=title;$('
 
 /* idle reset (kiosk privacy) */
 let idleT,idleC,idleN=0;
-function bump(){clearTimeout(idleT);if(SHEET||ADMOPEN||S.screen==='s-home'||S.screen==='s-analyze')return;idleT=setTimeout(askIdle,100000)}
+function bump(){clearTimeout(idleT);if(SHEET||ADMOPEN||EDIT||S.screen==='s-home'||S.screen==='s-analyze')return;idleT=setTimeout(askIdle,100000)}
 function askIdle(){if(ADMOPEN||S.screen==='s-home')return;idleN=15;$('idleN').textContent=idleN;$('ovIdle').classList.add('on');clearInterval(idleC);idleC=setInterval(()=>{idleN--;$('idleN').textContent=idleN;if(idleN<=0){clearInterval(idleC);$('ovIdle').classList.remove('on');resetAll()}},1000)}
 $('idleKeep').onclick=()=>{clearInterval(idleC);$('ovIdle').classList.remove('on');bump()};
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(!$('ovIdle').classList.contains('on'))bump()},true));
@@ -3435,7 +3551,7 @@ $('adTabs').onclick=e=>{const b=e.target.closest('.tb');if(b){adTab=b.dataset.t;
 let adLogo=null;
 function adSite(){
   const c=CFG;adLogo={src:c.logo||'',shape:c.logo_shape||'ci'};
-  $('adBody').innerHTML=`<div class="adCard"><h4>로고</h4>
+  $('adBody').innerHTML=`<div class="adCard edCard"><h4>홈페이지 글씨 직접 편집</h4><p class="fine" style="margin:.2rem 0 .8rem">실제 화면을 보면서 글씨를 눌러 바로 고치고, 크기·굵기·색도 바꿀 수 있어요.</p><button class="btn primary" id="edStart" type="button">화면에서 글씨 편집하기</button></div><div class="adCard"><h4>로고</h4>
    <div class="logoRow"><div class="logoPrev" id="lgPrev"></div>
     <div style="display:flex;gap:.6rem;flex-wrap:wrap"><button class="btn sm primary" id="lgPick" type="button">사진 고르기 · 편집</button><button class="btn sm" id="lgEdit" type="button">현재 로고 다시 편집</button><button class="btn sm" id="lgDel" type="button">로고 지우기</button></div>
     <input type="file" id="lgFile" accept="image/*" class="hide"></div>
@@ -3455,6 +3571,7 @@ function adSite(){
    <div style="display:flex;gap:.8rem;align-items:center"><button class="btn primary big" id="aSave" type="button">저장하기</button><span id="aMsg" style="font-weight:800"></span></div>`;
   const showLogo=()=>{const h=adLogo.src?`<img alt="" src="${esc(adLogo.src)}">`:MARK;$('lgPrev').innerHTML=h;const pv=$('pvLogo');pv.className='logo '+(adLogo.src?adLogo.shape:'rd');pv.innerHTML=h;$('lgPrev').style.borderRadius=adLogo.shape==='ci'?'50%':adLogo.shape==='rd'?'1.1rem':'.4rem';$('lgPrev').style.width=adLogo.shape==='wide'?'12rem':'';$('lgPrev').style.borderRadius=adLogo.shape==='wide'?'1rem':$('lgPrev').style.borderRadius;$('lgEdit').style.display=adLogo.src?'':'none';$('lgDel').style.display=adLogo.src?'':'none'};
   showLogo();
+  $('edStart').onclick=startEdit;
   $('lgPick').onclick=()=>$('lgFile').click();
   $('lgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>openLogoEd(r.result,adLogo.shape,(u,sh)=>{adLogo={src:u,shape:sh};showLogo()});r.readAsDataURL(f);e.target.value=''};
   $('lgEdit').onclick=()=>openLogoEd(adLogo.src,adLogo.shape,(u,sh)=>{adLogo={src:u,shape:sh};showLogo()});
@@ -3559,7 +3676,7 @@ function initSheet(h){
 }
 
 /* ===== INIT ===== */
-applySite();
+tagTexts();applySite();
 if(location.hash.startsWith('#r=')){initSheet(location.hash);loadCfg().then(()=>applySite())}
 else{go('s-home');loadCfg();flushPend();setInterval(()=>{if(S.screen==='s-home')loadCfg();flushPend()},60000)}
 
