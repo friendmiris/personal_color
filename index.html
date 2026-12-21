@@ -417,6 +417,14 @@ body.editing .screen *{user-select:text}
   <div class="acts"><button class="btn" id="pwCancel" type="button">취소</button><button class="btn primary" id="pwOk" type="button">입장</button></div>
 </div></div>
 
+<!-- super admin login -->
+<div class="ov" id="ovSuper"><div class="modal">
+  <h3>최고관리자 확인</h3><p class="sub" style="font-size:1rem">홈페이지 글씨 편집은 최고관리자만 할 수 있어요</p>
+  <input class="t" id="spw" type="password" autocomplete="off" placeholder="최고관리자 비밀번호">
+  <div class="err" id="spwErr"></div>
+  <div class="acts"><button class="btn" id="spwCancel" type="button">취소</button><button class="btn primary" id="spwOk" type="button">확인</button></div>
+</div></div>
+
 <!-- logo editor -->
 <div class="ov" id="ovLogo"><div class="modal" style="max-width:26rem">
   <h3>로고 편집</h3>
@@ -3118,7 +3126,7 @@ function startEdit(){
   edBar();$('edScr').value='s-home';edSetScreen('s-home');
 }
 function endEdit(reopen){
-  EDIT=false;document.body.classList.remove('editing');TAGS.forEach(el=>el.removeAttribute('contenteditable'));
+  SPW=null;EDIT=false;document.body.classList.remove('editing');TAGS.forEach(el=>el.removeAttribute('contenteditable'));
   const b=$('edBar');if(b)b.remove();edCur=null;applySite();applyTexts();go('s-home');if(reopen)openAdmin();
 }
 document.addEventListener('focusin',e=>{if(EDIT&&e.target.dataset&&e.target.dataset.tk){edCur=e.target;const cs=getComputedStyle(edCur);$('edColor').value='#'+(cs.color.match(/\d+/g)||[59,47,62]).slice(0,3).map(v=>(+v).toString(16).padStart(2,'0')).join('')}});
@@ -3150,7 +3158,7 @@ async function edSave(){
     if(changed)tx[k]={h,fs:s.fontSize||'',c:s.color?(s.webkitTextFillColor&&s.webkitTextFillColor!=='initial'?s.color:s.color):'',fw:s.fontWeight||''};else delete tx[k];
   });
   patch.texts=tx;
-  try{const nx=await rpc('vs_set_site',{pw:ADM,patch},20000);CFG={...DEF,...nx};LS.set('vs_cfg',CFG);m.textContent='저장했어요';setTimeout(()=>endEdit(true),500)}
+  try{const nx=await rpc('vs_set_texts',{pw:ADM,spw:SPW,patch},20000);CFG={...DEF,...nx};LS.set('vs_cfg',CFG);m.textContent='저장했어요';setTimeout(()=>endEdit(true),500)}
   catch(err){m.textContent='저장 실패 · 다시 시도해 주세요'}
 }
 
@@ -3553,6 +3561,16 @@ $('bSubmit').onclick=async()=>{
 };
 
 /* ===== ADMIN ===== */
+let SPW=null;
+$('spwCancel').onclick=()=>$('ovSuper').classList.remove('on');
+$('spw').onkeydown=e=>{if(e.key==='Enter')$('spwOk').click()};
+$('spwOk').onclick=async()=>{
+  const v=$('spw').value;if(!v)return;$('spwOk').disabled=true;$('spwErr').textContent='';
+  try{const ok=await rpc('vs_super_check',{pw:ADM,spw:v},15000);
+    if(ok===true){SPW=v;$('ovSuper').classList.remove('on');startEdit()}else $('spwErr').textContent='비밀번호가 맞지 않아요'}
+  catch(e){$('spwErr').textContent='확인하지 못했어요. 잠시 후 다시 시도해 주세요'}
+  $('spwOk').disabled=false;
+};
 $('adminBtn').onclick=()=>{if(ADM){openAdmin()}else{$('pw').value='';$('pwErr').textContent='';$('ovLogin').classList.add('on');setTimeout(()=>$('pw').focus(),50)}};
 $('pwCancel').onclick=()=>$('ovLogin').classList.remove('on');
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('pwOk').click()};
@@ -3596,7 +3614,7 @@ function adSite(){
    <div style="display:flex;gap:.8rem;align-items:center"><button class="btn primary big" id="aSave" type="button">저장하기</button><span id="aMsg" style="font-weight:800"></span></div>`;
   const showLogo=()=>{const h=adLogo.src?`<img alt="" src="${esc(adLogo.src)}">`:MARK;$('lgPrev').innerHTML=h;const pv=$('pvLogo');pv.className='logo '+(adLogo.src?adLogo.shape:'rd');pv.innerHTML=h;$('lgPrev').style.borderRadius=adLogo.shape==='ci'?'50%':adLogo.shape==='rd'?'1.1rem':'.4rem';$('lgPrev').style.width=adLogo.shape==='wide'?'12rem':'';$('lgPrev').style.borderRadius=adLogo.shape==='wide'?'1rem':$('lgPrev').style.borderRadius;$('lgEdit').style.display=adLogo.src?'':'none';$('lgDel').style.display=adLogo.src?'':'none'};
   showLogo();
-  $('edStart').onclick=startEdit;
+  $('edStart').onclick=()=>{$('spw').value='';$('spwErr').textContent='';$('ovSuper').classList.add('on');setTimeout(()=>$('spw').focus(),50)};
   $('lgPick').onclick=()=>$('lgFile').click();
   $('lgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>openLogoEd(r.result,adLogo.shape,(u,sh)=>{adLogo={src:u,shape:sh};showLogo()});r.readAsDataURL(f);e.target.value=''};
   $('lgEdit').onclick=()=>openLogoEd(adLogo.src,adLogo.shape,(u,sh)=>{adLogo={src:u,shape:sh};showLogo()});
