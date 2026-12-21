@@ -3177,6 +3177,20 @@ function renderSteps(id){
   if(i<0){el.innerHTML='';return}
   el.innerHTML=STEPS.map((s,k)=>`<span class="${k===i?'on':k<i?'done':''}"><b>${k<i?'✓':k+1}</b>${s[1]}</span>${k<STEPS.length-1?'<em></em>':''}`).join('');
 }
+
+/* ===== FIT TO SCREEN (no scrolling on kiosk/phone/tablet) ===== */
+const FIT_SKIP=new Set(['s-home','s-result','s-analyze']);
+let fitT=null;
+function fitScreen(){
+  const root=document.documentElement;root.style.fontSize='';
+  if(SHEET||EDIT)return;
+  const sc=document.querySelector('.screen.on');if(!sc||FIT_SKIP.has(sc.id))return;
+  let fs=parseFloat(getComputedStyle(root).fontSize);
+  for(let i=0;i<30&&sc.scrollHeight>sc.clientHeight+1&&fs>7;i++){fs=Math.max(7,fs-.4);root.style.fontSize=fs+'px'}
+}
+function fitSoon(){clearTimeout(fitT);fitT=setTimeout(()=>requestAnimationFrame(fitScreen),80)}
+addEventListener('resize',fitSoon);addEventListener('orientationchange',fitSoon);
+new MutationObserver(fitSoon).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
 function go(id){
   document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));
   $(id).classList.add('on');S.screen=id;renderSteps(id);
@@ -3186,7 +3200,7 @@ function go(id){
   if(id==='s-camera'&&!EDIT)startCam();
   if(id==='s-consent'){S.progOK=false;renderProg()}
   if(id==='s-book')initBook();
-  applyTexts();bump();
+  applyTexts();bump();fitSoon();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
